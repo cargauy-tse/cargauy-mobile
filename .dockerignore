@@ -1,0 +1,27 @@
+.git/
+.gitignore
+README.md
+*.md
+.idea/
+.vscode/
+
+# Flutter/Dart build artifacts (se regeneran dentro del build)
+.dart_tool/
+.pub-cache/
+.pub/
+/build/
+coverage/
+
+# Android/iOS local
+**/android/.gradle
+**/android/local.properties
+**/android/key.properties
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/ephemeral/
+
+# Secrets
+.env
+.env.*
+
+CLAUDE.md
