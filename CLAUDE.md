@@ -14,10 +14,10 @@ MVVM following the Flutter app-architecture case study (layer-first: `lib/data`,
 
 - **Riverpod with codegen only** (`@riverpod` / `@Riverpod(keepAlive: true)`), never hand-written providers. It is both DI and the ViewModel mechanism (`Notifier`/`AsyncNotifier`); there is no `Command` class and no `ChangeNotifier`.
 - **Offline-first: drift is the source of truth.** ViewModels read via repositories that expose drift `Stream`s; writes go to the local DB first and sync to the API in the background. UI never calls `ApiClient` or awaits the network to render.
-- Layering: widgets → ViewModels → repositories (`lib/data/repositories`) → services (drift DAOs in `data/services/local/daos`, `ApiClient` in `data/services/remote`). Repositories map drift rows / DTOs to freezed domain models in `lib/domain/models`; drift and JSON types never reach `lib/ui`.
+- Layering: widgets → ViewModels → repositories (`lib/data/repositories`) → services (drift DAOs in `data/services/local/daos`, `ApiClient` in `data/services/remote`, secure storage (the session token) in `data/services/secure`). Repositories map drift rows / DTOs to freezed domain models in `lib/domain/models`; drift and JSON types never reach `lib/ui`.
 - Repositories return `Result<T>` (`lib/utils/result.dart`) instead of throwing.
 - New drift tables/DAOs must be registered in `@DriftDatabase(tables:, daos:)` in `app_database.dart`; schema changes require bumping `schemaVersion` and adding a migration step.
-- App-wide providers (database, API client, repositories) live in `lib/data/providers.dart`; routes in `lib/routing/` (paths as constants in `routes.dart`).
+- Each provider is declared in the same file as the class it provides (e.g. `repositorioAuthProvider` in `repositorio_auth.dart`); there is no central providers file. Routes in `lib/routing/` (paths as constants in `routes.dart`).
 - Tests that touch the DB use `createTestDatabase()` from `test/testing/test_database.dart` and override `appDatabaseProvider`.
 
 ## Theme

@@ -1,25 +1,123 @@
 import 'package:dio/dio.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../config/env.dart';
+import '../../repositories/repositorio_auth.dart';
+import 'dtos/sesion_dto.dart';
+
+part 'api_client.g.dart';
+
+/// El token se lee del [RepositorioAuth] en cada request (con `ref.read`
+/// dentro de los callbacks, para no crear un ciclo entre providers).
+@Riverpod(keepAlive: true)
+ApiClient apiClient(Ref ref) => ApiClient(
+  obtenerToken: () => ref.read(repositorioAuthProvider).token,
+  alRecibirNoAutorizado: () => ref.read(repositorioAuthProvider).cerrarSesion(),
+);
 
 /// HTTP client for the CargaUY backend.
 ///
 /// Only used by repositories / the sync process — the UI reads from the
 /// local database, never directly from the network.
 class ApiClient {
-  ApiClient({Dio? dio, String? baseUrl})
-    : dio =
-          dio ??
-          Dio(
-            BaseOptions(
-              baseUrl: baseUrl ?? Env.apiBaseUrl,
-              connectTimeout: const Duration(seconds: 10),
-              receiveTimeout: const Duration(seconds: 20),
-              contentType: Headers.jsonContentType,
-            ),
-          );
+  ApiClient({
+    Dio? dio,
+    String? baseUrl,
+    String? Function()? obtenerToken,
+    void Function()? alRecibirNoAutorizado,
+  }) : dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               baseUrl: baseUrl ?? Env.apiBaseUrl,
+               connectTimeout: const Duration(seconds: 10),
+               receiveTimeout: const Duration(seconds: 20),
+               contentType: Headers.jsonContentType,
+             ),
+           ) {
+    this.dio.interceptors.add(
+      InterceptorAutenticacion(
+        obtenerToken: obtenerToken ?? () => null,
+        alRecibirNoAutorizado: alRecibirNoAutorizado ?? () {},
+      ),
+    );
+  }
+
+  /// Deep link al que el backend redirige al terminar el login con gub.uy.
+  /// Este valor exacto está en la allow-list del backend.
+  static const esquemaRetorno = 'cargauy';
+  static const urlRetorno = '$esquemaRetorno://auth';
 
   final Dio dio;
 
-  // Add interceptors (auth token, logging, retries) through `dio.interceptors`.
+  /// URL que se abre en el navegador del sistema para iniciar el login.
+  Uri urlLoginGubuy({required String challenge}) {
+    final base = Uri.parse(dio.options.baseUrl);
+    // Se codifica a mano porque `Uri.queryParameters` deja `:` y `/` sin
+    // codificar, y el backend espera `returnTo` codificado.
+    final query = {
+      'returnTo': urlRetorno,
+      'rol': 'CHOFER',
+      'challenge': challenge,
+    }.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}');
+    return base.replace(
+      path: '${base.path}/auth/gubuy/login',
+      query: query.join('&'),
+    );
+  }
+
+  /// Canjea el ticket de un solo uso por el JWT. Nunca reintentar: el ticket
+  /// se consume en cualquier intento, incluso uno fallido.
+  Future<SesionDto> canjearTicket({
+    required String ticket,
+    required String verifier,
+  }) async {
+    final respuesta = await dio.post<Map<String, dynamic>>(
+      '/auth/gubuy/canje',
+      data: {'ticket': ticket, 'verifier': verifier},
+    );
+    return SesionDto.fromJson(respuesta.data!);
+  }
+
+  /// Datos de la sesión actual (sin token).
+  Future<SesionDto> obtenerSesion() async {
+    final respuesta = await dio.get<Map<String, dynamic>>('/auth/me');
+    return SesionDto.fromJson(respuesta.data!);
+  }
+}
+
+/// Agrega `Authorization: Bearer <token>` a cada request y avisa cuando el
+/// backend rechaza el token (401), para cerrar la sesión.
+class InterceptorAutenticacion extends Interceptor {
+  InterceptorAutenticacion({
+    required this.obtenerToken,
+    required this.alRecibirNoAutorizado,
+  });
+
+  final String? Function() obtenerToken;
+  final void Function() alRecibirNoAutorizado;
+
+  static const _cabecera = 'Authorization';
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final token = obtenerToken();
+    if (token != null) options.headers[_cabecera] = 'Bearer $token';
+    handler.next(options);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    // Solo cuenta un 401 de un request enviado con el token vigente: uno sin
+    // token (por ejemplo, el canje del ticket) o con un token anterior no
+    // invalida la sesión actual.
+    final token = obtenerToken();
+    final enviado = err.requestOptions.headers[_cabecera];
+    if (err.response?.statusCode == 401 &&
+        token != null &&
+        enviado == 'Bearer $token') {
+      alRecibirNoAutorizado();
+    }
+    handler.next(err);
+  }
 }

@@ -14,7 +14,8 @@ abstract final class AppColors {
   static const secondary = Color(0xFF0099FF); // secondary.6
   static const secondaryLight = Color(0xFF63B2FF); // secondary.3
 
-  static const error = Color(0xFFFF0000); // red.6
+  // Más apagado que el red.6 del web (#FF0000), que en pantalla encandila.
+  static const error = Color(0xFFD62828);
   static const warning = Color(0xFFF3A303); // yellow.6
   static const success = Color(0xFF28A745); // green.6
 
