@@ -46,10 +46,7 @@ abstract final class AppTheme {
   );
 
   static ThemeData _build(ColorScheme colors, AppStatusColors statusColors) {
-    final base = ThemeData(
-      colorScheme: colors,
-      fontFamily: _bodyFont,
-    );
+    final base = ThemeData(colorScheme: colors, fontFamily: _bodyFont);
     const shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(Dimens.radius)),
     );
@@ -74,6 +71,33 @@ abstract final class AppTheme {
         errorBorder: _inputBorder(colors.error),
         focusedErrorBorder: _inputBorder(colors.error, width: 2),
       ),
+      // Barra plana como la del web: indicador con el radio de Mantine y la
+      // pestaña activa resaltada en el color primario.
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 68,
+        indicatorColor: colors.primary.withValues(alpha: isLight ? 0.1 : 0.2),
+        indicatorShape: shape,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (estados) => IconThemeData(
+            color: estados.contains(WidgetState.selected)
+                ? colors.primary
+                : colors.onSurfaceVariant,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (estados) => base.textTheme.labelMedium?.copyWith(
+            color: estados.contains(WidgetState.selected)
+                ? colors.primary
+                : colors.onSurfaceVariant,
+            fontWeight: estados.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+          ),
+        ),
+      ),
       cardTheme: CardThemeData(
         elevation: 0,
         color: colors.surface,
@@ -82,6 +106,7 @@ abstract final class AppTheme {
           side: BorderSide(color: colors.outlineVariant),
         ),
       ),
+      dialogTheme: const DialogThemeData(shape: shape),
     );
   }
 
@@ -118,11 +143,10 @@ class AppStatusColors extends ThemeExtension<AppStatusColors> {
   final Color warning;
 
   @override
-  AppStatusColors copyWith({Color? success, Color? warning}) =>
-      AppStatusColors(
-        success: success ?? this.success,
-        warning: warning ?? this.warning,
-      );
+  AppStatusColors copyWith({Color? success, Color? warning}) => AppStatusColors(
+    success: success ?? this.success,
+    warning: warning ?? this.warning,
+  );
 
   @override
   AppStatusColors lerp(AppStatusColors? other, double t) {
