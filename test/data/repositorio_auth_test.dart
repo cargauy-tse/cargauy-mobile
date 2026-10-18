@@ -1,6 +1,8 @@
 import 'package:carga_uy/data/repositories/repositorio_auth.dart';
+import 'package:carga_uy/data/services/local/app_database.dart';
 import 'package:carga_uy/data/services/secure/models/sesion_guardada.dart';
 import 'package:carga_uy/data/services/remote/api_client.dart';
+import 'package:carga_uy/domain/models/enums_guia.dart';
 import 'package:carga_uy/domain/models/error_autenticacion.dart';
 import 'package:carga_uy/domain/models/sesion.dart';
 import 'package:carga_uy/utils/pkce.dart';
@@ -9,11 +11,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../testing/fakes.dart';
+import '../testing/test_database.dart';
 
 void main() {
   late AlmacenamientoSeguroFalso almacenamiento;
   late AdaptadorHttpFalso http;
   late RepositorioAuth repositorio;
+  late AppDatabase baseDeDatos;
 
   RepositorioAuth crear({
     required (int, Object?) Function(RequestFalso) responder,
@@ -22,6 +26,8 @@ void main() {
     NavegadorAuthFalso? navegador,
   }) {
     almacenamiento = AlmacenamientoSeguroFalso(guardada);
+    baseDeDatos = createTestDatabase();
+    addTearDown(baseDeDatos.close);
     http = AdaptadorHttpFalso(responder);
     late final RepositorioAuth repo;
     final api = ApiClient(
@@ -32,6 +38,7 @@ void main() {
     );
     repo = RepositorioAuth(
       almacenamiento: almacenamiento,
+      baseDeDatos: baseDeDatos,
       api: () => api,
       navegador: navegador ?? NavegadorAuthFalso(retorno),
       ahora: () => DateTime.utc(2026, 10, 16),
@@ -214,5 +221,40 @@ void main() {
     expect(repositorio.token, isNull);
     expect(almacenamiento.sesion, isNull);
     expect(http.requests, isEmpty);
+  });
+
+  group('datos locales', () {
+    Future<void> insertarEmpresa() => baseDeDatos
+        .into(baseDeDatos.empresas)
+        .insert(
+          EmpresasCompanion.insert(
+            id: 'e1',
+            nombre: 'Transportes SA',
+            numero: '1',
+            rubro: Rubro.otro,
+          ),
+        );
+
+    test('cerrarSesion los borra', () async {
+      crear(guardada: sesionGuardada(), responder: (_) => (200, sesionJson()));
+      await repositorio.inicializar();
+      await insertarEmpresa();
+
+      await repositorio.cerrarSesion();
+
+      expect(await baseDeDatos.select(baseDeDatos.empresas).get(), isEmpty);
+    });
+
+    test('iniciarSesion borra los de una sesión anterior', () async {
+      crear(
+        retorno: Uri.parse('cargauy://auth#ticket=abc'),
+        responder: (_) => (200, sesionJson(token: 'jwt')),
+      );
+      await insertarEmpresa();
+
+      await repositorio.iniciarSesion();
+
+      expect(await baseDeDatos.select(baseDeDatos.empresas).get(), isEmpty);
+    });
   });
 }

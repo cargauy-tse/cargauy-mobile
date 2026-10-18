@@ -27,6 +27,8 @@ abstract final class AppTheme {
     const AppStatusColors(
       success: AppColors.success,
       warning: AppColors.warning,
+      warningContainer: AppColors.warningLight,
+      onWarningContainer: AppColors.warningDark,
     ),
   );
 
@@ -42,6 +44,8 @@ abstract final class AppTheme {
     const AppStatusColors(
       success: AppColors.success,
       warning: AppColors.warning,
+      warningContainer: AppColors.warningDark,
+      onWarningContainer: AppColors.warningLight,
     ),
   );
 
@@ -56,6 +60,8 @@ abstract final class AppTheme {
     return base.copyWith(
       textTheme: _withHeadingFont(base.textTheme),
       extensions: [statusColors],
+      // Fondo gris para que resalten las tarjetas y secciones blancas.
+      scaffoldBackgroundColor: colors.surfaceContainerLow,
       appBarTheme: AppBarThemeData(
         backgroundColor: isLight ? colors.primary : colors.surface,
         foregroundColor: isLight ? colors.onPrimary : colors.onSurface,
@@ -107,6 +113,10 @@ abstract final class AppTheme {
         ),
       ),
       dialogTheme: const DialogThemeData(shape: shape),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surface,
+        dragHandleColor: colors.outlineVariant,
+      ),
     );
   }
 
@@ -137,15 +147,32 @@ abstract final class AppTheme {
 /// Usage: `Theme.of(context).extension<AppStatusColors>()!.success`.
 @immutable
 class AppStatusColors extends ThemeExtension<AppStatusColors> {
-  const AppStatusColors({required this.success, required this.warning});
+  const AppStatusColors({
+    required this.success,
+    required this.warning,
+    required this.warningContainer,
+    required this.onWarningContainer,
+  });
 
   final Color success;
   final Color warning;
 
+  /// Fondo de etiquetas de advertencia, con [onWarningContainer] para el
+  /// texto ([warning] no se lee sobre fondo claro).
+  final Color warningContainer;
+  final Color onWarningContainer;
+
   @override
-  AppStatusColors copyWith({Color? success, Color? warning}) => AppStatusColors(
+  AppStatusColors copyWith({
+    Color? success,
+    Color? warning,
+    Color? warningContainer,
+    Color? onWarningContainer,
+  }) => AppStatusColors(
     success: success ?? this.success,
     warning: warning ?? this.warning,
+    warningContainer: warningContainer ?? this.warningContainer,
+    onWarningContainer: onWarningContainer ?? this.onWarningContainer,
   );
 
   @override
@@ -154,6 +181,16 @@ class AppStatusColors extends ThemeExtension<AppStatusColors> {
     return AppStatusColors(
       success: Color.lerp(success, other.success, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
+      warningContainer: Color.lerp(
+        warningContainer,
+        other.warningContainer,
+        t,
+      )!,
+      onWarningContainer: Color.lerp(
+        onWarningContainer,
+        other.onWarningContainer,
+        t,
+      )!,
     );
   }
 }

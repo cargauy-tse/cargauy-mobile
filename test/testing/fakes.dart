@@ -41,6 +41,7 @@ class NavegadorAuthFalso implements NavegadorAuth {
 typedef RequestFalso = ({
   String metodo,
   String ruta,
+  Map<String, dynamic> query,
   Map<String, dynamic> headers,
   Object? cuerpo,
 });
@@ -61,6 +62,7 @@ class AdaptadorHttpFalso implements HttpClientAdapter {
     final request = (
       metodo: options.method,
       ruta: options.path,
+      query: Map<String, dynamic>.of(options.queryParameters),
       headers: Map<String, dynamic>.of(options.headers),
       cuerpo: options.data,
     );
@@ -105,3 +107,46 @@ Map<String, dynamic> errorJson(int estado, String codigo) => {
   'mensaje': 'msg',
   'detalles': <Object>[],
 };
+
+Map<String, dynamic> guiaJson({
+  String id = 'g1',
+  String empresaId = 'e1',
+  String estado = 'PENDIENTE',
+  String fecha = '2026-10-20',
+  String origen = 'Montevideo',
+  String destino = 'Salto',
+  String tipoCarga = 'GENERAL',
+}) => {
+  'id': id,
+  'empresaId': empresaId,
+  'rubroCliente': 'ALIMENTOS',
+  'tipoCarga': tipoCarga,
+  'pesoCarga': 15000.5,
+  'fecha': fecha,
+  'origen': origen,
+  'destino': destino,
+  'ubicacionOrigen': {'latitud': -34.9, 'longitud': -56.2},
+  'ubicacionDestino': {'latitud': -31.4, 'longitud': -57.9},
+  'estado': estado,
+  'vehiculoId': 'v1',
+  'choferId': 'c1',
+  'creado': '2026-10-01T12:00:00Z',
+};
+
+Map<String, dynamic> paginaJson(
+  List<Map<String, dynamic>> contenido, {
+  int page = 1,
+  int totalPaginas = 1,
+  int? totalElementos,
+}) => {
+  'contenido': contenido,
+  'page': page,
+  'size': 100,
+  'totalElementos': totalElementos ?? contenido.length,
+  'totalPaginas': totalPaginas,
+};
+
+Map<String, dynamic> empresaJson({
+  String id = 'e1',
+  String nombre = 'Transportes SA',
+}) => {'id': id, 'nombre': nombre, 'numero': '123', 'rubro': 'ALIMENTOS'};

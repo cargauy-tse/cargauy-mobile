@@ -1,24 +1,30 @@
 import 'package:carga_uy/app.dart';
 import 'package:carga_uy/data/repositories/repositorio_auth.dart';
+import 'package:carga_uy/data/services/local/app_database.dart';
 import 'package:carga_uy/data/services/secure/almacenamiento_seguro.dart';
 import 'package:carga_uy/data/services/secure/models/sesion_guardada.dart';
 import 'package:carga_uy/data/services/remote/api_client.dart';
 import 'package:carga_uy/ui/ajustes/widgets/pantalla_ajustes.dart';
 import 'package:carga_uy/ui/guias/widgets/pantalla_guias.dart';
+import 'package:carga_uy/ui/guias/widgets/tarjeta_guia.dart';
 import 'package:carga_uy/ui/login/widgets/login_screen.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'testing/fakes.dart';
+import 'testing/test_database.dart';
 
 void main() {
   Future<ProviderContainer> iniciarApp(
     WidgetTester tester, {
     SesionGuardada? guardada,
   }) async {
+    final baseDeDatos = createTestDatabase();
+    addTearDown(baseDeDatos.close);
     final container = ProviderContainer(
       overrides: [
+        appDatabaseProvider.overrideWithValue(baseDeDatos),
         almacenamientoSeguroProvider.overrideWithValue(
           AlmacenamientoSeguroFalso(guardada),
         ),
@@ -26,7 +32,11 @@ void main() {
           (ref) => ApiClient(
             dio: Dio(BaseOptions(baseUrl: 'https://api.test/api'))
               ..httpClientAdapter = AdaptadorHttpFalso(
-                (_) => (200, sesionJson()),
+                (r) => switch (r.ruta) {
+                  '/guias/mias' => (200, paginaJson([guiaJson()])),
+                  '/empresas/mias' => (200, [empresaJson()]),
+                  _ => (200, sesionJson()),
+                },
               ),
           ),
         ),
@@ -54,6 +64,16 @@ void main() {
       await iniciarApp(tester, guardada: sesionGuardada());
 
       expect(find.byType(PantallaGuias), findsOneWidget);
+      final enTarjeta = find.byType(TarjetaGuia);
+      expect(enTarjeta, findsOneWidget);
+      for (final texto in ['Montevideo', 'Salto', 'Transportes SA']) {
+        expect(
+          find.descendant(of: enTarjeta, matching: find.text(texto)),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('PENDIENTES'), findsOneWidget);
+      expect(find.text('Todas las empresas'), findsOneWidget);
 
       await tester.tap(find.text('Ajustes'));
       await tester.pumpAndSettle();

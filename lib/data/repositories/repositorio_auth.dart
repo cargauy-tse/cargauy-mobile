@@ -8,6 +8,7 @@ import '../../domain/models/sesion.dart';
 import '../../utils/logger.dart';
 import '../../utils/pkce.dart';
 import '../../utils/result.dart';
+import '../services/local/app_database.dart';
 import '../services/secure/almacenamiento_seguro.dart';
 import '../services/secure/models/sesion_guardada.dart';
 import '../services/remote/api_client.dart';
@@ -21,6 +22,7 @@ part 'repositorio_auth.g.dart';
 RepositorioAuth repositorioAuth(Ref ref) {
   final repositorio = RepositorioAuth(
     almacenamiento: ref.watch(almacenamientoSeguroProvider),
+    baseDeDatos: ref.watch(appDatabaseProvider),
     api: () => ref.read(apiClientProvider),
     navegador: ref.watch(navegadorAuthProvider),
   );
@@ -36,6 +38,7 @@ RepositorioAuth repositorioAuth(Ref ref) {
 class RepositorioAuth {
   RepositorioAuth({
     required this._almacenamiento,
+    required this._baseDeDatos,
     required this._api,
     required this._navegador,
     DateTime Function()? ahora,
@@ -44,6 +47,8 @@ class RepositorioAuth {
   static const _log = Logger('RepositorioAuth');
 
   final AlmacenamientoSeguro _almacenamiento;
+  // Los datos locales son del usuario: se borran al cerrar o iniciar sesión.
+  final AppDatabase _baseDeDatos;
   // Se obtiene en cada uso porque el ApiClient a su vez lee el token de este
   // repositorio.
   final ApiClient Function() _api;
@@ -173,6 +178,9 @@ class RepositorioAuth {
     }
 
     try {
+      // Puede haber datos de otro usuario si su sesión venció sin logout
+      // (inicializar la descarta sin emitir).
+      await _baseDeDatos.borrarTodo();
       await _establecer(_aGuardada(dto, token));
     } on Exception catch (e, st) {
       _log.severe('No se pudo guardar la sesión', e, st);
@@ -183,7 +191,8 @@ class RepositorioAuth {
     return Result.ok(sesionActual!);
   }
 
-  /// Logout local: borra el token guardado. No llama a `/auth/logout`.
+  /// Logout local: borra el token guardado y los datos locales. No llama a
+  /// `/auth/logout`.
   Future<void> cerrarSesion() async {
     if (_sesion == null) return;
     _sesion = null;
@@ -192,6 +201,12 @@ class RepositorioAuth {
       await _almacenamiento.borrarSesion();
     } on Exception catch (e, st) {
       _log.severe('No se pudo borrar la sesión guardada', e, st);
+    }
+    // TODO(sincronizacion): avisar antes si hay eventos sin sincronizar.
+    try {
+      await _baseDeDatos.borrarTodo();
+    } on Exception catch (e, st) {
+      _log.severe('No se pudieron borrar los datos locales', e, st);
     }
   }
 
