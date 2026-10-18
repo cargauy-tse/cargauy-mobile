@@ -47,10 +47,12 @@ typedef RequestFalso = ({
 });
 
 /// Adaptador de Dio que responde con [responder] y registra los requests.
+/// Si se pasa [esperar], cada respuesta sale recién cuando completa.
 class AdaptadorHttpFalso implements HttpClientAdapter {
-  AdaptadorHttpFalso(this.responder);
+  AdaptadorHttpFalso(this.responder, {this.esperar});
 
   final (int, Object?) Function(RequestFalso request) responder;
+  final Future<void> Function()? esperar;
   final requests = <RequestFalso>[];
 
   @override
@@ -67,6 +69,7 @@ class AdaptadorHttpFalso implements HttpClientAdapter {
       cuerpo: options.data,
     );
     requests.add(request);
+    await esperar?.call();
     final (estado, cuerpo) = responder(request);
     return ResponseBody.fromString(
       cuerpo == null ? '' : jsonEncode(cuerpo),
@@ -116,6 +119,7 @@ Map<String, dynamic> guiaJson({
   String origen = 'Montevideo',
   String destino = 'Salto',
   String tipoCarga = 'GENERAL',
+  String? vehiculoId = 'v1',
 }) => {
   'id': id,
   'empresaId': empresaId,
@@ -128,7 +132,7 @@ Map<String, dynamic> guiaJson({
   'ubicacionOrigen': {'latitud': -34.9, 'longitud': -56.2},
   'ubicacionDestino': {'latitud': -31.4, 'longitud': -57.9},
   'estado': estado,
-  'vehiculoId': 'v1',
+  'vehiculoId': vehiculoId,
   'choferId': 'c1',
   'creado': '2026-10-01T12:00:00Z',
 };
@@ -150,3 +154,18 @@ Map<String, dynamic> empresaJson({
   String id = 'e1',
   String nombre = 'Transportes SA',
 }) => {'id': id, 'nombre': nombre, 'numero': '123', 'rubro': 'ALIMENTOS'};
+
+Map<String, dynamic> vehiculoJson({
+  String id = 'v1',
+  String matricula = 'SBC 4821',
+}) => {
+  'id': id,
+  'matricula': matricula,
+  'marca': 'Volvo',
+  'modelo': 'FH',
+  'peso': 8000,
+  'capacidad': 25000.5,
+  'empresaId': 'e1',
+  'itv': null,
+  'pnc': null,
+};

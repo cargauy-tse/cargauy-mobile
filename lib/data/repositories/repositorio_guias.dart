@@ -46,6 +46,10 @@ class RepositorioGuias {
       .observarGuias(empresaId: empresaId)
       .map((filas) => [for (final f in filas) f.aDominio()]);
 
+  /// `null` si la guía no está en la base local.
+  Stream<Guia?> observarGuia(String id) =>
+      _dao.observarGuia(id).map((fila) => fila?.aDominio());
+
   Stream<Map<String, int>> observarCantidadPorEmpresa() =>
       _dao.observarCantidadPorEmpresa();
 

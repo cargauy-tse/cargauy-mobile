@@ -1,16 +1,18 @@
 import 'package:carga_uy/app.dart';
 import 'package:carga_uy/data/repositories/repositorio_auth.dart';
 import 'package:carga_uy/data/services/local/app_database.dart';
+import 'package:carga_uy/data/services/remote/api_client.dart';
 import 'package:carga_uy/data/services/secure/almacenamiento_seguro.dart';
 import 'package:carga_uy/data/services/secure/models/sesion_guardada.dart';
-import 'package:carga_uy/data/services/remote/api_client.dart';
 import 'package:carga_uy/ui/ajustes/widgets/pantalla_ajustes.dart';
+import 'package:carga_uy/ui/guias/widgets/pantalla_detalle_guia.dart';
 import 'package:carga_uy/ui/guias/widgets/pantalla_guias.dart';
 import 'package:carga_uy/ui/guias/widgets/tarjeta_guia.dart';
 import 'package:carga_uy/ui/login/widgets/login_screen.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'testing/fakes.dart';
 import 'testing/test_database.dart';
@@ -35,6 +37,7 @@ void main() {
                 (r) => switch (r.ruta) {
                   '/guias/mias' => (200, paginaJson([guiaJson()])),
                   '/empresas/mias' => (200, [empresaJson()]),
+                  '/vehiculos/v1' => (200, vehiculoJson()),
                   _ => (200, sesionJson()),
                 },
               ),
@@ -99,4 +102,28 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
     },
   );
+
+  testWidgets('en iOS el detalle entra con transición y se cierra deslizando', (
+    tester,
+  ) async {
+    // go_router solo anima las páginas si reconoce el MaterialApp: con el de
+    // otro paquete usa NoTransitionPage y no hay transición ni gesto.
+    await iniciarApp(tester, guardada: sesionGuardada());
+
+    await tester.tap(find.byType(TarjetaGuia));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final ruta = ModalRoute.of(
+      tester.element(find.byType(PantallaDetalleGuia)),
+    )!;
+    expect(ruta.animation!.isCompleted, isFalse);
+    await tester.pumpAndSettle();
+
+    // Desde el borde izquierdo hacia la derecha.
+    await tester.dragFrom(const Offset(5, 300), const Offset(500, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PantallaDetalleGuia), findsNothing);
+    expect(find.byType(PantallaGuias), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

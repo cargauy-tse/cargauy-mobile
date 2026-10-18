@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Brand palette, taken from the web frontend's Mantine theme (gub.uy colors).
 ///

@@ -5,6 +5,9 @@ abstract final class Dimens {
   static const double paddingM = 16;
   static const double paddingL = 24;
 
+  /// Botones principales a todo el ancho.
+  static const double alturaBoton = 48;
+
   /// Mantine's default radius (`sm`), used for buttons, inputs and cards.
   static const double radius = 4;
 }

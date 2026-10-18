@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/repositories/repositorio_empresas.dart';
 import '../../../data/repositories/repositorio_guias.dart';
+import '../../../data/repositories/repositorio_vehiculos.dart';
 import '../../../domain/models/empresa.dart';
 import '../../../domain/models/enums_guia.dart';
 import '../../../domain/models/error_sincronizacion.dart';
@@ -109,6 +110,10 @@ class GuiasViewModel extends _$GuiasViewModel {
       ref.read(repositorioEmpresasProvider).refrescar(),
     ]);
     if (!ref.mounted) return;
+    if (resultados.first is Ok<void>) {
+      // En segundo plano: no cambia el estado de la pantalla.
+      unawaited(ref.read(repositorioVehiculosProvider).precargarFaltantes());
+    }
     final error = resultados
         .map((r) => r is Error<void> ? r.error : null)
         .whereType<ErrorSincronizacion>()
