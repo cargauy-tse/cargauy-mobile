@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 import 'dimens.dart';
@@ -116,6 +116,45 @@ abstract final class AppTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surface,
         dragHandleColor: colors.outlineVariant,
+      ),
+      // Desplegables como el Select de Mantine: panel blanco con borde, y la
+      // opción activa en el color primario (igual que en el selector de
+      // empresa), en vez del gris y el fondo tintado de Material 3.
+      dropdownMenuTheme: DropdownMenuThemeData(
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(colors.surface),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          elevation: const WidgetStatePropertyAll(2),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(vertical: Dimens.paddingXs),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: const BorderRadius.all(
+                Radius.circular(Dimens.radius),
+              ),
+              side: BorderSide(color: colors.outlineVariant),
+            ),
+          ),
+        ),
+      ),
+      // `DropdownMenu` marca la opción activa con el estado `focused`.
+      menuButtonTheme: MenuButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (estados) => estados.contains(WidgetState.focused)
+                ? colors.primary.withValues(alpha: isLight ? 0.08 : 0.2)
+                : Colors.transparent,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (estados) => estados.contains(WidgetState.focused)
+                ? colors.primary
+                : colors.onSurface,
+          ),
+          overlayColor: WidgetStatePropertyAll(
+            colors.primary.withValues(alpha: 0.08),
+          ),
+        ),
       ),
     );
   }

@@ -1464,6 +1464,457 @@ class SincronizacionesCompanion extends UpdateCompanion<FilaSincronizacion> {
   }
 }
 
+class $VehiculosTable extends Vehiculos
+    with TableInfo<$VehiculosTable, FilaVehiculo> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VehiculosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _matriculaMeta = const VerificationMeta(
+    'matricula',
+  );
+  @override
+  late final GeneratedColumn<String> matricula = GeneratedColumn<String>(
+    'matricula',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _marcaMeta = const VerificationMeta('marca');
+  @override
+  late final GeneratedColumn<String> marca = GeneratedColumn<String>(
+    'marca',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modeloMeta = const VerificationMeta('modelo');
+  @override
+  late final GeneratedColumn<String> modelo = GeneratedColumn<String>(
+    'modelo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pesoMeta = const VerificationMeta('peso');
+  @override
+  late final GeneratedColumn<double> peso = GeneratedColumn<double>(
+    'peso',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _capacidadMeta = const VerificationMeta(
+    'capacidad',
+  );
+  @override
+  late final GeneratedColumn<double> capacidad = GeneratedColumn<double>(
+    'capacidad',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _empresaIdMeta = const VerificationMeta(
+    'empresaId',
+  );
+  @override
+  late final GeneratedColumn<String> empresaId = GeneratedColumn<String>(
+    'empresa_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    matricula,
+    marca,
+    modelo,
+    peso,
+    capacidad,
+    empresaId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vehiculos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FilaVehiculo> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('matricula')) {
+      context.handle(
+        _matriculaMeta,
+        matricula.isAcceptableOrUnknown(data['matricula']!, _matriculaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_matriculaMeta);
+    }
+    if (data.containsKey('marca')) {
+      context.handle(
+        _marcaMeta,
+        marca.isAcceptableOrUnknown(data['marca']!, _marcaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_marcaMeta);
+    }
+    if (data.containsKey('modelo')) {
+      context.handle(
+        _modeloMeta,
+        modelo.isAcceptableOrUnknown(data['modelo']!, _modeloMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modeloMeta);
+    }
+    if (data.containsKey('peso')) {
+      context.handle(
+        _pesoMeta,
+        peso.isAcceptableOrUnknown(data['peso']!, _pesoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pesoMeta);
+    }
+    if (data.containsKey('capacidad')) {
+      context.handle(
+        _capacidadMeta,
+        capacidad.isAcceptableOrUnknown(data['capacidad']!, _capacidadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_capacidadMeta);
+    }
+    if (data.containsKey('empresa_id')) {
+      context.handle(
+        _empresaIdMeta,
+        empresaId.isAcceptableOrUnknown(data['empresa_id']!, _empresaIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_empresaIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FilaVehiculo map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilaVehiculo(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      matricula: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}matricula'],
+      )!,
+      marca: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}marca'],
+      )!,
+      modelo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}modelo'],
+      )!,
+      peso: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}peso'],
+      )!,
+      capacidad: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}capacidad'],
+      )!,
+      empresaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}empresa_id'],
+      )!,
+    );
+  }
+
+  @override
+  $VehiculosTable createAlias(String alias) {
+    return $VehiculosTable(attachedDatabase, alias);
+  }
+}
+
+class FilaVehiculo extends DataClass implements Insertable<FilaVehiculo> {
+  final String id;
+  final String matricula;
+  final String marca;
+  final String modelo;
+  final double peso;
+  final double capacidad;
+  final String empresaId;
+  const FilaVehiculo({
+    required this.id,
+    required this.matricula,
+    required this.marca,
+    required this.modelo,
+    required this.peso,
+    required this.capacidad,
+    required this.empresaId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['matricula'] = Variable<String>(matricula);
+    map['marca'] = Variable<String>(marca);
+    map['modelo'] = Variable<String>(modelo);
+    map['peso'] = Variable<double>(peso);
+    map['capacidad'] = Variable<double>(capacidad);
+    map['empresa_id'] = Variable<String>(empresaId);
+    return map;
+  }
+
+  VehiculosCompanion toCompanion(bool nullToAbsent) {
+    return VehiculosCompanion(
+      id: Value(id),
+      matricula: Value(matricula),
+      marca: Value(marca),
+      modelo: Value(modelo),
+      peso: Value(peso),
+      capacidad: Value(capacidad),
+      empresaId: Value(empresaId),
+    );
+  }
+
+  factory FilaVehiculo.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilaVehiculo(
+      id: serializer.fromJson<String>(json['id']),
+      matricula: serializer.fromJson<String>(json['matricula']),
+      marca: serializer.fromJson<String>(json['marca']),
+      modelo: serializer.fromJson<String>(json['modelo']),
+      peso: serializer.fromJson<double>(json['peso']),
+      capacidad: serializer.fromJson<double>(json['capacidad']),
+      empresaId: serializer.fromJson<String>(json['empresaId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'matricula': serializer.toJson<String>(matricula),
+      'marca': serializer.toJson<String>(marca),
+      'modelo': serializer.toJson<String>(modelo),
+      'peso': serializer.toJson<double>(peso),
+      'capacidad': serializer.toJson<double>(capacidad),
+      'empresaId': serializer.toJson<String>(empresaId),
+    };
+  }
+
+  FilaVehiculo copyWith({
+    String? id,
+    String? matricula,
+    String? marca,
+    String? modelo,
+    double? peso,
+    double? capacidad,
+    String? empresaId,
+  }) => FilaVehiculo(
+    id: id ?? this.id,
+    matricula: matricula ?? this.matricula,
+    marca: marca ?? this.marca,
+    modelo: modelo ?? this.modelo,
+    peso: peso ?? this.peso,
+    capacidad: capacidad ?? this.capacidad,
+    empresaId: empresaId ?? this.empresaId,
+  );
+  FilaVehiculo copyWithCompanion(VehiculosCompanion data) {
+    return FilaVehiculo(
+      id: data.id.present ? data.id.value : this.id,
+      matricula: data.matricula.present ? data.matricula.value : this.matricula,
+      marca: data.marca.present ? data.marca.value : this.marca,
+      modelo: data.modelo.present ? data.modelo.value : this.modelo,
+      peso: data.peso.present ? data.peso.value : this.peso,
+      capacidad: data.capacidad.present ? data.capacidad.value : this.capacidad,
+      empresaId: data.empresaId.present ? data.empresaId.value : this.empresaId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilaVehiculo(')
+          ..write('id: $id, ')
+          ..write('matricula: $matricula, ')
+          ..write('marca: $marca, ')
+          ..write('modelo: $modelo, ')
+          ..write('peso: $peso, ')
+          ..write('capacidad: $capacidad, ')
+          ..write('empresaId: $empresaId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, matricula, marca, modelo, peso, capacidad, empresaId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilaVehiculo &&
+          other.id == this.id &&
+          other.matricula == this.matricula &&
+          other.marca == this.marca &&
+          other.modelo == this.modelo &&
+          other.peso == this.peso &&
+          other.capacidad == this.capacidad &&
+          other.empresaId == this.empresaId);
+}
+
+class VehiculosCompanion extends UpdateCompanion<FilaVehiculo> {
+  final Value<String> id;
+  final Value<String> matricula;
+  final Value<String> marca;
+  final Value<String> modelo;
+  final Value<double> peso;
+  final Value<double> capacidad;
+  final Value<String> empresaId;
+  final Value<int> rowid;
+  const VehiculosCompanion({
+    this.id = const Value.absent(),
+    this.matricula = const Value.absent(),
+    this.marca = const Value.absent(),
+    this.modelo = const Value.absent(),
+    this.peso = const Value.absent(),
+    this.capacidad = const Value.absent(),
+    this.empresaId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VehiculosCompanion.insert({
+    required String id,
+    required String matricula,
+    required String marca,
+    required String modelo,
+    required double peso,
+    required double capacidad,
+    required String empresaId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       matricula = Value(matricula),
+       marca = Value(marca),
+       modelo = Value(modelo),
+       peso = Value(peso),
+       capacidad = Value(capacidad),
+       empresaId = Value(empresaId);
+  static Insertable<FilaVehiculo> custom({
+    Expression<String>? id,
+    Expression<String>? matricula,
+    Expression<String>? marca,
+    Expression<String>? modelo,
+    Expression<double>? peso,
+    Expression<double>? capacidad,
+    Expression<String>? empresaId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (matricula != null) 'matricula': matricula,
+      if (marca != null) 'marca': marca,
+      if (modelo != null) 'modelo': modelo,
+      if (peso != null) 'peso': peso,
+      if (capacidad != null) 'capacidad': capacidad,
+      if (empresaId != null) 'empresa_id': empresaId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VehiculosCompanion copyWith({
+    Value<String>? id,
+    Value<String>? matricula,
+    Value<String>? marca,
+    Value<String>? modelo,
+    Value<double>? peso,
+    Value<double>? capacidad,
+    Value<String>? empresaId,
+    Value<int>? rowid,
+  }) {
+    return VehiculosCompanion(
+      id: id ?? this.id,
+      matricula: matricula ?? this.matricula,
+      marca: marca ?? this.marca,
+      modelo: modelo ?? this.modelo,
+      peso: peso ?? this.peso,
+      capacidad: capacidad ?? this.capacidad,
+      empresaId: empresaId ?? this.empresaId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (matricula.present) {
+      map['matricula'] = Variable<String>(matricula.value);
+    }
+    if (marca.present) {
+      map['marca'] = Variable<String>(marca.value);
+    }
+    if (modelo.present) {
+      map['modelo'] = Variable<String>(modelo.value);
+    }
+    if (peso.present) {
+      map['peso'] = Variable<double>(peso.value);
+    }
+    if (capacidad.present) {
+      map['capacidad'] = Variable<double>(capacidad.value);
+    }
+    if (empresaId.present) {
+      map['empresa_id'] = Variable<String>(empresaId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VehiculosCompanion(')
+          ..write('id: $id, ')
+          ..write('matricula: $matricula, ')
+          ..write('marca: $marca, ')
+          ..write('modelo: $modelo, ')
+          ..write('peso: $peso, ')
+          ..write('capacidad: $capacidad, ')
+          ..write('empresaId: $empresaId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1472,8 +1923,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SincronizacionesTable sincronizaciones = $SincronizacionesTable(
     this,
   );
+  late final $VehiculosTable vehiculos = $VehiculosTable(this);
   late final GuiasDao guiasDao = GuiasDao(this as AppDatabase);
   late final EmpresasDao empresasDao = EmpresasDao(this as AppDatabase);
+  late final VehiculosDao vehiculosDao = VehiculosDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1482,6 +1935,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     guias,
     empresas,
     sincronizaciones,
+    vehiculos,
   ];
 }
 
@@ -2260,6 +2714,251 @@ typedef $$SincronizacionesTableProcessedTableManager =
       FilaSincronizacion,
       PrefetchHooks Function()
     >;
+typedef $$VehiculosTableCreateCompanionBuilder = VehiculosCompanion Function({
+  required String id,
+  required String matricula,
+  required String marca,
+  required String modelo,
+  required double peso,
+  required double capacidad,
+  required String empresaId,
+  Value<int> rowid,
+});
+typedef $$VehiculosTableUpdateCompanionBuilder = VehiculosCompanion Function({
+  Value<String> id,
+  Value<String> matricula,
+  Value<String> marca,
+  Value<String> modelo,
+  Value<double> peso,
+  Value<double> capacidad,
+  Value<String> empresaId,
+  Value<int> rowid,
+});
+
+class $$VehiculosTableFilterComposer
+    extends Composer<_$AppDatabase, $VehiculosTable> {
+  $$VehiculosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get matricula => $composableBuilder(
+    column: $table.matricula,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get marca => $composableBuilder(
+    column: $table.marca,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get modelo => $composableBuilder(
+    column: $table.modelo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get peso => $composableBuilder(
+    column: $table.peso,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get capacidad => $composableBuilder(
+    column: $table.capacidad,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get empresaId => $composableBuilder(
+    column: $table.empresaId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VehiculosTableOrderingComposer
+    extends Composer<_$AppDatabase, $VehiculosTable> {
+  $$VehiculosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get matricula => $composableBuilder(
+    column: $table.matricula,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get marca => $composableBuilder(
+    column: $table.marca,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get modelo => $composableBuilder(
+    column: $table.modelo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get peso => $composableBuilder(
+    column: $table.peso,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get capacidad => $composableBuilder(
+    column: $table.capacidad,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get empresaId => $composableBuilder(
+    column: $table.empresaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VehiculosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VehiculosTable> {
+  $$VehiculosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get matricula =>
+      $composableBuilder(column: $table.matricula, builder: (column) => column);
+
+  GeneratedColumn<String> get marca =>
+      $composableBuilder(column: $table.marca, builder: (column) => column);
+
+  GeneratedColumn<String> get modelo =>
+      $composableBuilder(column: $table.modelo, builder: (column) => column);
+
+  GeneratedColumn<double> get peso =>
+      $composableBuilder(column: $table.peso, builder: (column) => column);
+
+  GeneratedColumn<double> get capacidad =>
+      $composableBuilder(column: $table.capacidad, builder: (column) => column);
+
+  GeneratedColumn<String> get empresaId =>
+      $composableBuilder(column: $table.empresaId, builder: (column) => column);
+}
+
+class $$VehiculosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VehiculosTable,
+          FilaVehiculo,
+          $$VehiculosTableFilterComposer,
+          $$VehiculosTableOrderingComposer,
+          $$VehiculosTableAnnotationComposer,
+          $$VehiculosTableCreateCompanionBuilder,
+          $$VehiculosTableUpdateCompanionBuilder,
+          (
+            FilaVehiculo,
+            BaseReferences<_$AppDatabase, $VehiculosTable, FilaVehiculo>,
+          ),
+          FilaVehiculo,
+          PrefetchHooks Function()
+        > {
+  $$VehiculosTableTableManager(_$AppDatabase db, $VehiculosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VehiculosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VehiculosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VehiculosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> matricula = const Value.absent(),
+                Value<String> marca = const Value.absent(),
+                Value<String> modelo = const Value.absent(),
+                Value<double> peso = const Value.absent(),
+                Value<double> capacidad = const Value.absent(),
+                Value<String> empresaId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VehiculosCompanion(
+                id: id,
+                matricula: matricula,
+                marca: marca,
+                modelo: modelo,
+                peso: peso,
+                capacidad: capacidad,
+                empresaId: empresaId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String matricula,
+                required String marca,
+                required String modelo,
+                required double peso,
+                required double capacidad,
+                required String empresaId,
+                Value<int> rowid = const Value.absent(),
+              }) => VehiculosCompanion.insert(
+                id: id,
+                matricula: matricula,
+                marca: marca,
+                modelo: modelo,
+                peso: peso,
+                capacidad: capacidad,
+                empresaId: empresaId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VehiculosTable, FilaVehiculo>(table),
+                  BaseReferences<_$AppDatabase, $VehiculosTable, FilaVehiculo>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VehiculosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VehiculosTable,
+      FilaVehiculo,
+      $$VehiculosTableFilterComposer,
+      $$VehiculosTableOrderingComposer,
+      $$VehiculosTableAnnotationComposer,
+      $$VehiculosTableCreateCompanionBuilder,
+      $$VehiculosTableUpdateCompanionBuilder,
+      (
+        FilaVehiculo,
+        BaseReferences<_$AppDatabase, $VehiculosTable, FilaVehiculo>,
+      ),
+      FilaVehiculo,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2270,6 +2969,8 @@ class $AppDatabaseManager {
       $$EmpresasTableTableManager(_db, _db.empresas);
   $$SincronizacionesTableTableManager get sincronizaciones =>
       $$SincronizacionesTableTableManager(_db, _db.sincronizaciones);
+  $$VehiculosTableTableManager get vehiculos =>
+      $$VehiculosTableTableManager(_db, _db.vehiculos);
 }
 
 // **************************************************************************

@@ -4,9 +4,9 @@ import 'package:carga_uy/ui/core/themes/app_theme.dart';
 import 'package:carga_uy/ui/guias/widgets/pantalla_guias.dart';
 import 'package:carga_uy/ui/guias/widgets/tarjeta_guia.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../testing/fakes.dart';
 import '../testing/test_database.dart';

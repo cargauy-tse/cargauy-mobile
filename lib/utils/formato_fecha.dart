@@ -15,6 +15,13 @@ String formatearFecha(DateTime fecha, DateTime ahora) {
   };
 }
 
+/// `16/10/2026 · 11:05`, en hora local.
+String formatearFechaHora(DateTime momento) {
+  final local = momento.toLocal();
+  return '${_dosDigitos(local.day)}/${_dosDigitos(local.month)}/${local.year}'
+      ' · ${_dosDigitos(local.hour)}:${_dosDigitos(local.minute)}';
+}
+
 /// `hace instantes`, `hace 5 min`, `hace 3 h`, `hace 2 días`.
 String formatearHace(DateTime momento, DateTime ahora) {
   final transcurrido = ahora.difference(momento);

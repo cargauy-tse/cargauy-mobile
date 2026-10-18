@@ -1,11 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../data/repositories/repositorio_auth.dart';
 import '../ui/ajustes/widgets/pantalla_ajustes.dart';
+import '../ui/guias/widgets/pantalla_detalle_guia.dart';
 import '../ui/guias/widgets/pantalla_guias.dart';
 import '../ui/login/widgets/login_screen.dart';
 import '../ui/principal/widgets/pantalla_principal.dart';
@@ -15,10 +16,12 @@ part 'router.g.dart';
 
 @Riverpod(keepAlive: true)
 GoRouter router(Ref ref) {
+  final navegadorRaiz = GlobalKey<NavigatorState>();
   final auth = ref.watch(repositorioAuthProvider);
   final refresco = _RefrescoRouter(auth.cambiosAutenticacion);
 
   final router = GoRouter(
+    navigatorKey: navegadorRaiz,
     initialLocation: Routes.guias,
     refreshListenable: refresco,
     // Sin sesión solo se puede estar en el login; con sesión, nunca en él.
@@ -39,6 +42,16 @@ GoRouter router(Ref ref) {
               GoRoute(
                 path: Routes.guias,
                 builder: (_, _) => const PantallaGuias(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    // Pantalla completa, sin la barra de navegación.
+                    parentNavigatorKey: navegadorRaiz,
+                    builder: (_, state) => PantallaDetalleGuia(
+                      guiaId: state.pathParameters['id']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

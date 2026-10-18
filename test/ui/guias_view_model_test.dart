@@ -1,3 +1,4 @@
+import 'package:carga_uy/data/repositories/repositorio_vehiculos.dart';
 import 'package:carga_uy/data/services/local/app_database.dart';
 import 'package:carga_uy/data/services/remote/api_client.dart';
 import 'package:carga_uy/domain/models/coordenada.dart';
@@ -41,6 +42,7 @@ void main() {
   }
 
   (int, Object?) servidor(RequestFalso r) => switch (r.ruta) {
+    '/vehiculos/v1' => (200, vehiculoJson()),
     '/guias/mias' => (
       200,
       paginaJson([
@@ -89,6 +91,18 @@ void main() {
     // Las cantidades no dependen del filtro.
     expect(state.cantidadPorEmpresa, {'e1': 1, 'e2': 1});
     expect(state.cantidadTotal, 2);
+  });
+
+  test('al refrescar precarga los vehículos de las guías', () async {
+    responder = servidor;
+    final container = crear();
+    await pumpEventQueue();
+
+    final vehiculo = await container
+        .read(repositorioVehiculosProvider)
+        .observarVehiculo('v1')
+        .first;
+    expect(vehiculo?.matricula, 'SBC 4821');
   });
 
   test('si falla el refresco conserva las guías guardadas', () async {

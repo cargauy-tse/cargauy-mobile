@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/enums_guia.dart';
 import '../../../domain/models/guia.dart';
+import '../../../routing/routes.dart';
 import '../../../utils/formato_fecha.dart';
 import '../../../utils/formato_peso.dart';
 import '../../core/themes/dimens.dart';
 import 'etiqueta_estado_guia.dart';
+import 'numero_guia.dart';
 
 class TarjetaGuia extends StatelessWidget {
   const TarjetaGuia(this.guia, {super.key, required this.ahora});
@@ -32,72 +35,76 @@ class TarjetaGuia extends StatelessWidget {
               side: BorderSide(color: colores.primary, width: 1.5),
             )
           : null,
-      child: Padding(
-        padding: const EdgeInsets.all(Dimens.paddingM),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Guía N.º',
-                        style: tema.textTheme.bodySmall?.copyWith(
-                          color: colores.onSurfaceVariant,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(Routes.detalleGuia(guia.id)),
+        child: Padding(
+          padding: const EdgeInsets.all(Dimens.paddingM),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Guía N.º',
+                          style: tema.textTheme.bodySmall?.copyWith(
+                            color: colores.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                      Text(
-                        _numeroCorto(guia.id),
-                        style: tema.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                        Text(
+                          numeroGuia(guia.id),
+                          style: tema.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: Dimens.paddingS),
-                EtiquetaEstadoGuia(guia.estado),
-              ],
-            ),
-            const SizedBox(height: Dimens.paddingM),
-            _Recorrido(origen: guia.origen, destino: guia.destino),
-            const Divider(height: Dimens.paddingL * 2),
-            _Dato(
-              icono: Icons.apartment_outlined,
-              texto: guia.empresaNombre ?? 'Empresa',
-              estilo: tema.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
+                  const SizedBox(width: Dimens.paddingS),
+                  EtiquetaEstadoGuia(guia.estado),
+                ],
               ),
-            ),
-            const SizedBox(height: Dimens.paddingS),
-            Wrap(
-              spacing: Dimens.paddingL,
-              runSpacing: Dimens.paddingS,
-              children: [
-                _Dato(
-                  icono: Icons.schedule_outlined,
-                  // "Salida hoy"; las fechas numéricas quedan igual.
-                  texto: 'Salida ${dia[0].toLowerCase()}${dia.substring(1)}',
+              const SizedBox(height: Dimens.paddingM),
+              _Recorrido(origen: guia.origen, destino: guia.destino),
+              const Divider(height: Dimens.paddingL * 2),
+              _Dato(
+                icono: Icons.apartment_outlined,
+                texto: guia.empresaNombre ?? 'Empresa',
+                estilo: tema.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
-                _Dato(
-                  icono: Icons.view_in_ar_outlined,
-                  texto: formatearPeso(guia.pesoCarga),
-                ),
-              ],
-            ),
-          ],
+              ),
+              const SizedBox(height: Dimens.paddingS),
+              Wrap(
+                spacing: Dimens.paddingL,
+                runSpacing: Dimens.paddingS,
+                children: [
+                  _Dato(
+                    icono: Icons.calendar_today_outlined,
+                    // "Salida hoy"; las fechas numéricas quedan igual.
+                    texto: 'Salida ${dia[0].toLowerCase()}${dia.substring(1)}',
+                  ),
+                  _Dato(
+                    icono: Icons.scale_outlined,
+                    texto: formatearPeso(guia.pesoCarga),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Origen y destino unidos por una línea: anillo en el origen, punto lleno
-/// en el destino.
+/// Origen y destino unidos por una línea, con un marcador de ubicación en cada
+/// extremo (como en el detalle).
 class _Recorrido extends StatelessWidget {
   const _Recorrido({required this.origen, required this.destino});
 
@@ -105,6 +112,10 @@ class _Recorrido extends StatelessWidget {
   final String destino;
 
   static const _marcador = 12.0;
+
+  /// El ícono tiene aire alrededor del dibujo: más grande que el ancho de la
+  /// línea para que se vea proporcionado.
+  static const _pin = _marcador + Dimens.paddingXs;
 
   @override
   Widget build(BuildContext context) {
@@ -115,22 +126,20 @@ class _Recorrido extends StatelessWidget {
     );
     // Centra cada marcador en la línea del nombre de su ciudad.
     final alturaLinea = (estilo?.fontSize ?? 16) * (estilo?.height ?? 1.5);
-    final margen = (alturaLinea - _marcador) / 2;
+    final margenPin = (alturaLinea - _pin) / 2;
 
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(vertical: margen),
+            padding: EdgeInsets.symmetric(vertical: margenPin),
             child: Column(
               children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: colores.primary, width: 2.5),
-                  ),
-                  child: const SizedBox.square(dimension: _marcador),
+                Icon(
+                  Icons.location_on_outlined,
+                  size: _pin,
+                  color: colores.primary,
                 ),
                 Expanded(
                   child: VerticalDivider(
@@ -139,13 +148,7 @@ class _Recorrido extends StatelessWidget {
                     color: colores.outlineVariant,
                   ),
                 ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colores.primary,
-                  ),
-                  child: const SizedBox.square(dimension: _marcador),
-                ),
+                Icon(Icons.location_on, size: _pin, color: colores.primary),
               ],
             ),
           ),
@@ -186,7 +189,3 @@ class _Dato extends StatelessWidget {
     );
   }
 }
-
-/// Primer bloque del UUID, en mayúsculas.
-// TODO(guias): mostrar el número de guía cuando el backend lo tenga.
-String _numeroCorto(String id) => id.split('-').first.toUpperCase();

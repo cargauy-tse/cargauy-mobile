@@ -7,6 +7,7 @@ import 'dtos/empresa_dto.dart';
 import 'dtos/guia_dto.dart';
 import 'dtos/pagina_dto.dart';
 import 'dtos/sesion_dto.dart';
+import 'dtos/vehiculo_dto.dart';
 
 part 'api_client.g.dart';
 
@@ -116,6 +117,12 @@ class ApiClient {
       for (final json in respuesta.data!)
         EmpresaDto.fromJson(json as Map<String, dynamic>),
     ];
+  }
+
+  /// Vehículo de una de las empresas del chofer.
+  Future<VehiculoDto> obtenerVehiculo(String id) async {
+    final respuesta = await dio.get<Map<String, dynamic>>('/vehiculos/$id');
+    return VehiculoDto.fromJson(respuesta.data!);
   }
 }
 

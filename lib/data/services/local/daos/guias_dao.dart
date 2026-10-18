@@ -20,9 +20,7 @@ class GuiasDao extends DatabaseAccessor<AppDatabase> with _$GuiasDaoMixin {
 
   /// Primero las que están en curso; después por fecha.
   Stream<List<FilaGuiaConEmpresa>> observarGuias({String? empresaId}) {
-    final consulta = select(
-      guias,
-    ).join([leftOuterJoin(empresas, empresas.id.equalsExp(guias.empresaId))]);
+    final consulta = _guiasConEmpresa();
     if (empresaId != null) consulta.where(guias.empresaId.equals(empresaId));
     consulta.orderBy([
       OrderingTerm.desc(guias.estado.equalsValue(EstadoGuia.enCurso)),
@@ -30,15 +28,24 @@ class GuiasDao extends DatabaseAccessor<AppDatabase> with _$GuiasDaoMixin {
       OrderingTerm.asc(guias.id),
     ]);
     return consulta.watch().map(
-      (filas) => [
-        for (final fila in filas)
-          (
-            guia: fila.readTable(guias),
-            empresaNombre: fila.readTableOrNull(empresas)?.nombre,
-          ),
-      ],
+      (filas) => [for (final fila in filas) _leer(fila)],
     );
   }
+
+  /// `null` si la guía no está (o se borró en un refresco).
+  Stream<FilaGuiaConEmpresa?> observarGuia(String id) =>
+      (_guiasConEmpresa()..where(guias.id.equals(id))).watchSingleOrNull().map(
+        (fila) => fila == null ? null : _leer(fila),
+      );
+
+  JoinedSelectStatement<HasResultSet, dynamic> _guiasConEmpresa() => select(
+    guias,
+  ).join([leftOuterJoin(empresas, empresas.id.equalsExp(guias.empresaId))]);
+
+  FilaGuiaConEmpresa _leer(TypedResult fila) => (
+    guia: fila.readTable(guias),
+    empresaNombre: fila.readTableOrNull(empresas)?.nombre,
+  );
 
   /// Cantidad de guías por id de empresa, sin importar el filtro activo.
   Stream<Map<String, int>> observarCantidadPorEmpresa() {
