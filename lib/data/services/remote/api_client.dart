@@ -3,6 +3,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../config/env.dart';
 import '../../repositories/repositorio_auth.dart';
+import 'dtos/empresa_dto.dart';
+import 'dtos/guia_dto.dart';
+import 'dtos/pagina_dto.dart';
 import 'dtos/sesion_dto.dart';
 
 part 'api_client.g.dart';
@@ -83,6 +86,36 @@ class ApiClient {
   Future<SesionDto> obtenerSesion() async {
     final respuesta = await dio.get<Map<String, dynamic>>('/auth/me');
     return SesionDto.fromJson(respuesta.data!);
+  }
+
+  /// Una página ([pagina] empieza en 1) de las guías vigentes del chofer
+  /// (`INCOMPLETA`, `PENDIENTE`, `EN_CURSO`), de todas sus empresas.
+  Future<PaginaDto<GuiaDto>> listarMisGuias({
+    required int pagina,
+    int tamanio = 100,
+  }) async {
+    final respuesta = await dio.get<Map<String, dynamic>>(
+      '/guias/mias',
+      queryParameters: {
+        'vigentes': 'true',
+        'page': pagina,
+        'size': tamanio,
+        'sort': 'fecha,asc',
+      },
+    );
+    return PaginaDto.fromJson(
+      respuesta.data!,
+      (json) => GuiaDto.fromJson(json! as Map<String, dynamic>),
+    );
+  }
+
+  /// Empresas para las que trabaja el chofer. No es paginado.
+  Future<List<EmpresaDto>> listarMisEmpresas() async {
+    final respuesta = await dio.get<List<dynamic>>('/empresas/mias');
+    return [
+      for (final json in respuesta.data!)
+        EmpresaDto.fromJson(json as Map<String, dynamic>),
+    ];
   }
 }
 

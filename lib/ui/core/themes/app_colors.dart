@@ -17,6 +17,8 @@ abstract final class AppColors {
   // Más apagado que el red.6 del web (#FF0000), que en pantalla encandila.
   static const error = Color(0xFFD62828);
   static const warning = Color(0xFFF3A303); // yellow.6
+  static const warningLight = Color(0xFFFFF3D6); // yellow.0
+  static const warningDark = Color(0xFF7A5200); // texto sobre warningLight
   static const success = Color(0xFF28A745); // green.6
 
   static const gray50 = Color(0xFFF9F9F9); // gray.0

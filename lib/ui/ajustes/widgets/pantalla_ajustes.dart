@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/themes/dimens.dart';
+import '../../core/widgets/titulo_seccion.dart';
 import '../view_models/ajustes_view_model.dart';
 
 class PantallaAjustes extends ConsumerWidget {
@@ -29,7 +30,7 @@ class PantallaAjustes extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const _TituloSeccion('Datos personales'),
+                        const TituloSeccion('Datos personales'),
                         Card(
                           margin: EdgeInsets.zero,
                           child: Column(
@@ -199,31 +200,6 @@ class _EncabezadoPerfil extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TituloSeccion extends StatelessWidget {
-  const _TituloSeccion(this.texto);
-
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(
-        left: Dimens.paddingXs,
-        bottom: Dimens.paddingS,
-      ),
-      child: Text(
-        texto.toUpperCase(),
-        style: tema.textTheme.labelMedium?.copyWith(
-          color: tema.colorScheme.onSurfaceVariant,
-          letterSpacing: 0.8,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );

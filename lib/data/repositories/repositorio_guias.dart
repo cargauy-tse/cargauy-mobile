@@ -1,0 +1,178 @@
+import 'package:dio/dio.dart';
+import 'package:drift/drift.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../domain/models/coordenada.dart';
+import '../../domain/models/enums_guia.dart';
+import '../../domain/models/error_sincronizacion.dart';
+import '../../domain/models/guia.dart';
+import '../../utils/logger.dart';
+import '../../utils/result.dart';
+import '../services/local/app_database.dart';
+import '../services/local/daos/guias_dao.dart';
+import '../services/remote/api_client.dart';
+import '../services/remote/dtos/guia_dto.dart';
+import 'errores_sincronizacion.dart';
+
+part 'repositorio_guias.g.dart';
+
+@Riverpod(keepAlive: true)
+RepositorioGuias repositorioGuias(Ref ref) => RepositorioGuias(
+  dao: ref.watch(appDatabaseProvider).guiasDao,
+  api: ref.watch(apiClientProvider),
+);
+
+/// Guías vigentes del chofer. Se leen siempre de la base local;
+/// [refrescar] la reemplaza con una foto completa del servidor.
+class RepositorioGuias {
+  RepositorioGuias({
+    required this._dao,
+    required this._api,
+    DateTime Function()? ahora,
+  }) : _ahora = ahora ?? DateTime.now;
+
+  static const _log = Logger('RepositorioGuias');
+
+  /// Con 100 por página son 5000 guías vigentes: más que eso es un error.
+  static const maxPaginas = 50;
+
+  final GuiasDao _dao;
+  final ApiClient _api;
+  final DateTime Function() _ahora;
+
+  Future<Result<void>>? _refrescoEnCurso;
+
+  Stream<List<Guia>> observarGuias({String? empresaId}) => _dao
+      .observarGuias(empresaId: empresaId)
+      .map((filas) => [for (final f in filas) f.aDominio()]);
+
+  Stream<Map<String, int>> observarCantidadPorEmpresa() =>
+      _dao.observarCantidadPorEmpresa();
+
+  Stream<DateTime?> observarUltimaSincronizacion() =>
+      _dao.observarUltimaSincronizacion();
+
+  /// Trae todas las páginas y recién ahí reemplaza las guías locales. Si
+  /// falla cualquier página no toca nada: una foto parcial borraría guías
+  /// que siguen asignadas. Las llamadas concurrentes comparten el request.
+  Future<Result<void>> refrescar() => _refrescoEnCurso ??= _refrescar()
+      .whenComplete(() => _refrescoEnCurso = null);
+
+  Future<Result<void>> _refrescar() async {
+    final dtos = <GuiaDto>[];
+    try {
+      for (var pagina = 1; ; pagina++) {
+        final respuesta = await _api.listarMisGuias(pagina: pagina);
+        if (respuesta.totalPaginas > maxPaginas) {
+          _log.severe('Demasiadas guías vigentes: ${respuesta.totalElementos}');
+          return const Result.error(
+            ErrorSincronizacion(TipoErrorSincronizacion.desconocido),
+          );
+        }
+        dtos.addAll(respuesta.contenido);
+        if (pagina >= respuesta.totalPaginas) break;
+      }
+    } on DioException catch (e) {
+      _log.info('No se pudieron traer las guías: ${e.type}');
+      return Result.error(ErrorSincronizacion(tipoErrorSincronizacion(e)));
+    } on TypeError catch (e, st) {
+      // `fromJson` con un cuerpo que no tiene la forma esperada.
+      _log.warning('Respuesta inesperada de /guias/mias', e, st);
+      return const Result.error(
+        ErrorSincronizacion(TipoErrorSincronizacion.desconocido),
+      );
+    }
+
+    final filas = <GuiasCompanion>[];
+    final conservar = <String>{};
+    for (final dto in dtos) {
+      final fila = dto.aFila();
+      if (fila == null) {
+        // Probablemente un valor nuevo del backend: se deja la versión local
+        // (si hay) en vez de borrarla.
+        _log.warning('Guía ${dto.id} con valores desconocidos, se ignora');
+        conservar.add(dto.id);
+      } else {
+        filas.add(fila);
+      }
+    }
+
+    try {
+      await _dao.reconciliar(filas, conservar: conservar, ahora: _ahora());
+    } on Exception catch (e, st) {
+      _log.severe('No se pudieron guardar las guías', e, st);
+      return const Result.error(
+        ErrorSincronizacion(TipoErrorSincronizacion.desconocido),
+      );
+    }
+    return const Result.ok(null);
+  }
+}
+
+extension on GuiaDto {
+  /// `null` si algún enum o la fecha no se reconocen.
+  GuiasCompanion? aFila() {
+    final rubro = Rubro.desdeCodigo(rubroCliente);
+    final tipo = TipoCarga.desdeCodigo(tipoCarga);
+    final estado = EstadoGuia.desdeCodigo(this.estado);
+    if (rubro == null ||
+        tipo == null ||
+        estado == null ||
+        _parsearFecha(fecha) == null) {
+      return null;
+    }
+    return GuiasCompanion.insert(
+      id: id,
+      empresaId: empresaId,
+      rubroCliente: rubro,
+      tipoCarga: tipo,
+      pesoCarga: pesoCarga,
+      fecha: fecha,
+      origen: origen,
+      destino: destino,
+      latitudOrigen: ubicacionOrigen.latitud,
+      longitudOrigen: ubicacionOrigen.longitud,
+      latitudDestino: ubicacionDestino.latitud,
+      longitudDestino: ubicacionDestino.longitud,
+      estado: estado,
+      vehiculoId: Value(vehiculoId),
+      choferId: Value(choferId),
+      creado: creado,
+    );
+  }
+}
+
+extension on FilaGuiaConEmpresa {
+  Guia aDominio() => Guia(
+    id: guia.id,
+    empresaId: guia.empresaId,
+    empresaNombre: empresaNombre,
+    rubroCliente: guia.rubroCliente,
+    tipoCarga: guia.tipoCarga,
+    pesoCarga: guia.pesoCarga,
+    // Validada al guardarla.
+    fecha: _parsearFecha(guia.fecha)!,
+    origen: guia.origen,
+    destino: guia.destino,
+    ubicacionOrigen: Coordenada(
+      latitud: guia.latitudOrigen,
+      longitud: guia.longitudOrigen,
+    ),
+    ubicacionDestino: Coordenada(
+      latitud: guia.latitudDestino,
+      longitud: guia.longitudDestino,
+    ),
+    estado: guia.estado,
+    vehiculoId: guia.vehiculoId,
+    choferId: guia.choferId,
+    creado: guia.creado,
+  );
+}
+
+/// `YYYY-MM-DD` → medianoche local. `DateTime.parse` acepta más formatos, así
+/// que se exige el exacto.
+DateTime? _parsearFecha(String fecha) {
+  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(fecha);
+  if (m == null) return null;
+  return DateTime(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+}
