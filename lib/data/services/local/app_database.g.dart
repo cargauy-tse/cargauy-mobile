@@ -1915,6 +1915,1065 @@ class VehiculosCompanion extends UpdateCompanion<FilaVehiculo> {
   }
 }
 
+class $EventosTable extends Eventos with TableInfo<$EventosTable, FilaEvento> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EventosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _guiaIdMeta = const VerificationMeta('guiaId');
+  @override
+  late final GeneratedColumn<String> guiaId = GeneratedColumn<String>(
+    'guia_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TipoEvento, String> tipo =
+      GeneratedColumn<String>(
+        'tipo',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<TipoEvento>($EventosTable.$convertertipo);
+  static const VerificationMeta _timestampMeta = const VerificationMeta(
+    'timestamp',
+  );
+  @override
+  late final GeneratedColumn<DateTime> timestamp = GeneratedColumn<DateTime>(
+    'timestamp',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pesoMeta = const VerificationMeta('peso');
+  @override
+  late final GeneratedColumn<double> peso = GeneratedColumn<double>(
+    'peso',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _descripcionMeta = const VerificationMeta(
+    'descripcion',
+  );
+  @override
+  late final GeneratedColumn<String> descripcion = GeneratedColumn<String>(
+    'descripcion',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cantidadFotosMeta = const VerificationMeta(
+    'cantidadFotos',
+  );
+  @override
+  late final GeneratedColumn<int> cantidadFotos = GeneratedColumn<int>(
+    'cantidad_fotos',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _autogeneradoMeta = const VerificationMeta(
+    'autogenerado',
+  );
+  @override
+  late final GeneratedColumn<bool> autogenerado = GeneratedColumn<bool>(
+    'autogenerado',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("autogenerado" IN (0, 1))',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<EstadoEnvioEvento, String>
+  estadoEnvio = GeneratedColumn<String>(
+    'estado_envio',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<EstadoEnvioEvento>($EventosTable.$converterestadoEnvio);
+  static const VerificationMeta _codigoRechazoMeta = const VerificationMeta(
+    'codigoRechazo',
+  );
+  @override
+  late final GeneratedColumn<String> codigoRechazo = GeneratedColumn<String>(
+    'codigo_rechazo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ordenMeta = const VerificationMeta('orden');
+  @override
+  late final GeneratedColumn<int> orden = GeneratedColumn<int>(
+    'orden',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _intentosMeta = const VerificationMeta(
+    'intentos',
+  );
+  @override
+  late final GeneratedColumn<int> intentos = GeneratedColumn<int>(
+    'intentos',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _choferCiMeta = const VerificationMeta(
+    'choferCi',
+  );
+  @override
+  late final GeneratedColumn<String> choferCi = GeneratedColumn<String>(
+    'chofer_ci',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    guiaId,
+    tipo,
+    timestamp,
+    peso,
+    descripcion,
+    cantidadFotos,
+    autogenerado,
+    estadoEnvio,
+    codigoRechazo,
+    orden,
+    intentos,
+    choferCi,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'eventos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FilaEvento> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('guia_id')) {
+      context.handle(
+        _guiaIdMeta,
+        guiaId.isAcceptableOrUnknown(data['guia_id']!, _guiaIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_guiaIdMeta);
+    }
+    if (data.containsKey('timestamp')) {
+      context.handle(
+        _timestampMeta,
+        timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timestampMeta);
+    }
+    if (data.containsKey('peso')) {
+      context.handle(
+        _pesoMeta,
+        peso.isAcceptableOrUnknown(data['peso']!, _pesoMeta),
+      );
+    }
+    if (data.containsKey('descripcion')) {
+      context.handle(
+        _descripcionMeta,
+        descripcion.isAcceptableOrUnknown(
+          data['descripcion']!,
+          _descripcionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cantidad_fotos')) {
+      context.handle(
+        _cantidadFotosMeta,
+        cantidadFotos.isAcceptableOrUnknown(
+          data['cantidad_fotos']!,
+          _cantidadFotosMeta,
+        ),
+      );
+    }
+    if (data.containsKey('autogenerado')) {
+      context.handle(
+        _autogeneradoMeta,
+        autogenerado.isAcceptableOrUnknown(
+          data['autogenerado']!,
+          _autogeneradoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('codigo_rechazo')) {
+      context.handle(
+        _codigoRechazoMeta,
+        codigoRechazo.isAcceptableOrUnknown(
+          data['codigo_rechazo']!,
+          _codigoRechazoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('orden')) {
+      context.handle(
+        _ordenMeta,
+        orden.isAcceptableOrUnknown(data['orden']!, _ordenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ordenMeta);
+    }
+    if (data.containsKey('intentos')) {
+      context.handle(
+        _intentosMeta,
+        intentos.isAcceptableOrUnknown(data['intentos']!, _intentosMeta),
+      );
+    }
+    if (data.containsKey('chofer_ci')) {
+      context.handle(
+        _choferCiMeta,
+        choferCi.isAcceptableOrUnknown(data['chofer_ci']!, _choferCiMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_choferCiMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FilaEvento map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilaEvento(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      guiaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}guia_id'],
+      )!,
+      tipo: $EventosTable.$convertertipo.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}tipo'],
+        )!,
+      ),
+      timestamp: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}timestamp'],
+      )!,
+      peso: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}peso'],
+      ),
+      descripcion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}descripcion'],
+      ),
+      cantidadFotos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cantidad_fotos'],
+      )!,
+      autogenerado: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}autogenerado'],
+      ),
+      estadoEnvio: $EventosTable.$converterestadoEnvio.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}estado_envio'],
+        )!,
+      ),
+      codigoRechazo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}codigo_rechazo'],
+      ),
+      orden: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}orden'],
+      )!,
+      intentos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}intentos'],
+      )!,
+      choferCi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chofer_ci'],
+      )!,
+    );
+  }
+
+  @override
+  $EventosTable createAlias(String alias) {
+    return $EventosTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TipoEvento, String, String> $convertertipo =
+      const EnumNameConverter<TipoEvento>(TipoEvento.values);
+  static JsonTypeConverter2<EstadoEnvioEvento, String, String>
+  $converterestadoEnvio = const EnumNameConverter<EstadoEnvioEvento>(
+    EstadoEnvioEvento.values,
+  );
+}
+
+class FilaEvento extends DataClass implements Insertable<FilaEvento> {
+  /// UUID generado por quien registró el evento; el backend lo respeta.
+  final String id;
+  final String guiaId;
+  final TipoEvento tipo;
+  final DateTime timestamp;
+  final double? peso;
+  final String? descripcion;
+
+  /// Fotos según el backend; las locales están en `FotosEvento`.
+  final int cantidadFotos;
+  final bool? autogenerado;
+  final EstadoEnvioEvento estadoEnvio;
+
+  /// `codigo` del error del backend, si lo rechazó.
+  final String? codigoRechazo;
+
+  /// Orden de registro local: los pendientes se envían en este orden y no
+  /// por [timestamp], que depende del reloj del dispositivo.
+  final int orden;
+  final int intentos;
+
+  /// Cédula del chofer dueño: al volver a iniciar sesión se conservan solo
+  /// sus eventos.
+  final String choferCi;
+  const FilaEvento({
+    required this.id,
+    required this.guiaId,
+    required this.tipo,
+    required this.timestamp,
+    this.peso,
+    this.descripcion,
+    required this.cantidadFotos,
+    this.autogenerado,
+    required this.estadoEnvio,
+    this.codigoRechazo,
+    required this.orden,
+    required this.intentos,
+    required this.choferCi,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['guia_id'] = Variable<String>(guiaId);
+    {
+      map['tipo'] = Variable<String>($EventosTable.$convertertipo.toSql(tipo));
+    }
+    map['timestamp'] = Variable<DateTime>(timestamp);
+    if (!nullToAbsent || peso != null) {
+      map['peso'] = Variable<double>(peso);
+    }
+    if (!nullToAbsent || descripcion != null) {
+      map['descripcion'] = Variable<String>(descripcion);
+    }
+    map['cantidad_fotos'] = Variable<int>(cantidadFotos);
+    if (!nullToAbsent || autogenerado != null) {
+      map['autogenerado'] = Variable<bool>(autogenerado);
+    }
+    {
+      map['estado_envio'] = Variable<String>(
+        $EventosTable.$converterestadoEnvio.toSql(estadoEnvio),
+      );
+    }
+    if (!nullToAbsent || codigoRechazo != null) {
+      map['codigo_rechazo'] = Variable<String>(codigoRechazo);
+    }
+    map['orden'] = Variable<int>(orden);
+    map['intentos'] = Variable<int>(intentos);
+    map['chofer_ci'] = Variable<String>(choferCi);
+    return map;
+  }
+
+  EventosCompanion toCompanion(bool nullToAbsent) {
+    return EventosCompanion(
+      id: Value(id),
+      guiaId: Value(guiaId),
+      tipo: Value(tipo),
+      timestamp: Value(timestamp),
+      peso: peso == null && nullToAbsent ? const Value.absent() : Value(peso),
+      descripcion: descripcion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descripcion),
+      cantidadFotos: Value(cantidadFotos),
+      autogenerado: autogenerado == null && nullToAbsent
+          ? const Value.absent()
+          : Value(autogenerado),
+      estadoEnvio: Value(estadoEnvio),
+      codigoRechazo: codigoRechazo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(codigoRechazo),
+      orden: Value(orden),
+      intentos: Value(intentos),
+      choferCi: Value(choferCi),
+    );
+  }
+
+  factory FilaEvento.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilaEvento(
+      id: serializer.fromJson<String>(json['id']),
+      guiaId: serializer.fromJson<String>(json['guiaId']),
+      tipo: $EventosTable.$convertertipo.fromJson(
+        serializer.fromJson<String>(json['tipo']),
+      ),
+      timestamp: serializer.fromJson<DateTime>(json['timestamp']),
+      peso: serializer.fromJson<double?>(json['peso']),
+      descripcion: serializer.fromJson<String?>(json['descripcion']),
+      cantidadFotos: serializer.fromJson<int>(json['cantidadFotos']),
+      autogenerado: serializer.fromJson<bool?>(json['autogenerado']),
+      estadoEnvio: $EventosTable.$converterestadoEnvio.fromJson(
+        serializer.fromJson<String>(json['estadoEnvio']),
+      ),
+      codigoRechazo: serializer.fromJson<String?>(json['codigoRechazo']),
+      orden: serializer.fromJson<int>(json['orden']),
+      intentos: serializer.fromJson<int>(json['intentos']),
+      choferCi: serializer.fromJson<String>(json['choferCi']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'guiaId': serializer.toJson<String>(guiaId),
+      'tipo': serializer.toJson<String>(
+        $EventosTable.$convertertipo.toJson(tipo),
+      ),
+      'timestamp': serializer.toJson<DateTime>(timestamp),
+      'peso': serializer.toJson<double?>(peso),
+      'descripcion': serializer.toJson<String?>(descripcion),
+      'cantidadFotos': serializer.toJson<int>(cantidadFotos),
+      'autogenerado': serializer.toJson<bool?>(autogenerado),
+      'estadoEnvio': serializer.toJson<String>(
+        $EventosTable.$converterestadoEnvio.toJson(estadoEnvio),
+      ),
+      'codigoRechazo': serializer.toJson<String?>(codigoRechazo),
+      'orden': serializer.toJson<int>(orden),
+      'intentos': serializer.toJson<int>(intentos),
+      'choferCi': serializer.toJson<String>(choferCi),
+    };
+  }
+
+  FilaEvento copyWith({
+    String? id,
+    String? guiaId,
+    TipoEvento? tipo,
+    DateTime? timestamp,
+    Value<double?> peso = const Value.absent(),
+    Value<String?> descripcion = const Value.absent(),
+    int? cantidadFotos,
+    Value<bool?> autogenerado = const Value.absent(),
+    EstadoEnvioEvento? estadoEnvio,
+    Value<String?> codigoRechazo = const Value.absent(),
+    int? orden,
+    int? intentos,
+    String? choferCi,
+  }) => FilaEvento(
+    id: id ?? this.id,
+    guiaId: guiaId ?? this.guiaId,
+    tipo: tipo ?? this.tipo,
+    timestamp: timestamp ?? this.timestamp,
+    peso: peso.present ? peso.value : this.peso,
+    descripcion: descripcion.present ? descripcion.value : this.descripcion,
+    cantidadFotos: cantidadFotos ?? this.cantidadFotos,
+    autogenerado: autogenerado.present ? autogenerado.value : this.autogenerado,
+    estadoEnvio: estadoEnvio ?? this.estadoEnvio,
+    codigoRechazo: codigoRechazo.present
+        ? codigoRechazo.value
+        : this.codigoRechazo,
+    orden: orden ?? this.orden,
+    intentos: intentos ?? this.intentos,
+    choferCi: choferCi ?? this.choferCi,
+  );
+  FilaEvento copyWithCompanion(EventosCompanion data) {
+    return FilaEvento(
+      id: data.id.present ? data.id.value : this.id,
+      guiaId: data.guiaId.present ? data.guiaId.value : this.guiaId,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
+      peso: data.peso.present ? data.peso.value : this.peso,
+      descripcion: data.descripcion.present
+          ? data.descripcion.value
+          : this.descripcion,
+      cantidadFotos: data.cantidadFotos.present
+          ? data.cantidadFotos.value
+          : this.cantidadFotos,
+      autogenerado: data.autogenerado.present
+          ? data.autogenerado.value
+          : this.autogenerado,
+      estadoEnvio: data.estadoEnvio.present
+          ? data.estadoEnvio.value
+          : this.estadoEnvio,
+      codigoRechazo: data.codigoRechazo.present
+          ? data.codigoRechazo.value
+          : this.codigoRechazo,
+      orden: data.orden.present ? data.orden.value : this.orden,
+      intentos: data.intentos.present ? data.intentos.value : this.intentos,
+      choferCi: data.choferCi.present ? data.choferCi.value : this.choferCi,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilaEvento(')
+          ..write('id: $id, ')
+          ..write('guiaId: $guiaId, ')
+          ..write('tipo: $tipo, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('peso: $peso, ')
+          ..write('descripcion: $descripcion, ')
+          ..write('cantidadFotos: $cantidadFotos, ')
+          ..write('autogenerado: $autogenerado, ')
+          ..write('estadoEnvio: $estadoEnvio, ')
+          ..write('codigoRechazo: $codigoRechazo, ')
+          ..write('orden: $orden, ')
+          ..write('intentos: $intentos, ')
+          ..write('choferCi: $choferCi')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    guiaId,
+    tipo,
+    timestamp,
+    peso,
+    descripcion,
+    cantidadFotos,
+    autogenerado,
+    estadoEnvio,
+    codigoRechazo,
+    orden,
+    intentos,
+    choferCi,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilaEvento &&
+          other.id == this.id &&
+          other.guiaId == this.guiaId &&
+          other.tipo == this.tipo &&
+          other.timestamp == this.timestamp &&
+          other.peso == this.peso &&
+          other.descripcion == this.descripcion &&
+          other.cantidadFotos == this.cantidadFotos &&
+          other.autogenerado == this.autogenerado &&
+          other.estadoEnvio == this.estadoEnvio &&
+          other.codigoRechazo == this.codigoRechazo &&
+          other.orden == this.orden &&
+          other.intentos == this.intentos &&
+          other.choferCi == this.choferCi);
+}
+
+class EventosCompanion extends UpdateCompanion<FilaEvento> {
+  final Value<String> id;
+  final Value<String> guiaId;
+  final Value<TipoEvento> tipo;
+  final Value<DateTime> timestamp;
+  final Value<double?> peso;
+  final Value<String?> descripcion;
+  final Value<int> cantidadFotos;
+  final Value<bool?> autogenerado;
+  final Value<EstadoEnvioEvento> estadoEnvio;
+  final Value<String?> codigoRechazo;
+  final Value<int> orden;
+  final Value<int> intentos;
+  final Value<String> choferCi;
+  final Value<int> rowid;
+  const EventosCompanion({
+    this.id = const Value.absent(),
+    this.guiaId = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.timestamp = const Value.absent(),
+    this.peso = const Value.absent(),
+    this.descripcion = const Value.absent(),
+    this.cantidadFotos = const Value.absent(),
+    this.autogenerado = const Value.absent(),
+    this.estadoEnvio = const Value.absent(),
+    this.codigoRechazo = const Value.absent(),
+    this.orden = const Value.absent(),
+    this.intentos = const Value.absent(),
+    this.choferCi = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EventosCompanion.insert({
+    required String id,
+    required String guiaId,
+    required TipoEvento tipo,
+    required DateTime timestamp,
+    this.peso = const Value.absent(),
+    this.descripcion = const Value.absent(),
+    this.cantidadFotos = const Value.absent(),
+    this.autogenerado = const Value.absent(),
+    required EstadoEnvioEvento estadoEnvio,
+    this.codigoRechazo = const Value.absent(),
+    required int orden,
+    this.intentos = const Value.absent(),
+    required String choferCi,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       guiaId = Value(guiaId),
+       tipo = Value(tipo),
+       timestamp = Value(timestamp),
+       estadoEnvio = Value(estadoEnvio),
+       orden = Value(orden),
+       choferCi = Value(choferCi);
+  static Insertable<FilaEvento> custom({
+    Expression<String>? id,
+    Expression<String>? guiaId,
+    Expression<String>? tipo,
+    Expression<DateTime>? timestamp,
+    Expression<double>? peso,
+    Expression<String>? descripcion,
+    Expression<int>? cantidadFotos,
+    Expression<bool>? autogenerado,
+    Expression<String>? estadoEnvio,
+    Expression<String>? codigoRechazo,
+    Expression<int>? orden,
+    Expression<int>? intentos,
+    Expression<String>? choferCi,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (guiaId != null) 'guia_id': guiaId,
+      if (tipo != null) 'tipo': tipo,
+      if (timestamp != null) 'timestamp': timestamp,
+      if (peso != null) 'peso': peso,
+      if (descripcion != null) 'descripcion': descripcion,
+      if (cantidadFotos != null) 'cantidad_fotos': cantidadFotos,
+      if (autogenerado != null) 'autogenerado': autogenerado,
+      if (estadoEnvio != null) 'estado_envio': estadoEnvio,
+      if (codigoRechazo != null) 'codigo_rechazo': codigoRechazo,
+      if (orden != null) 'orden': orden,
+      if (intentos != null) 'intentos': intentos,
+      if (choferCi != null) 'chofer_ci': choferCi,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EventosCompanion copyWith({
+    Value<String>? id,
+    Value<String>? guiaId,
+    Value<TipoEvento>? tipo,
+    Value<DateTime>? timestamp,
+    Value<double?>? peso,
+    Value<String?>? descripcion,
+    Value<int>? cantidadFotos,
+    Value<bool?>? autogenerado,
+    Value<EstadoEnvioEvento>? estadoEnvio,
+    Value<String?>? codigoRechazo,
+    Value<int>? orden,
+    Value<int>? intentos,
+    Value<String>? choferCi,
+    Value<int>? rowid,
+  }) {
+    return EventosCompanion(
+      id: id ?? this.id,
+      guiaId: guiaId ?? this.guiaId,
+      tipo: tipo ?? this.tipo,
+      timestamp: timestamp ?? this.timestamp,
+      peso: peso ?? this.peso,
+      descripcion: descripcion ?? this.descripcion,
+      cantidadFotos: cantidadFotos ?? this.cantidadFotos,
+      autogenerado: autogenerado ?? this.autogenerado,
+      estadoEnvio: estadoEnvio ?? this.estadoEnvio,
+      codigoRechazo: codigoRechazo ?? this.codigoRechazo,
+      orden: orden ?? this.orden,
+      intentos: intentos ?? this.intentos,
+      choferCi: choferCi ?? this.choferCi,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (guiaId.present) {
+      map['guia_id'] = Variable<String>(guiaId.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(
+        $EventosTable.$convertertipo.toSql(tipo.value),
+      );
+    }
+    if (timestamp.present) {
+      map['timestamp'] = Variable<DateTime>(timestamp.value);
+    }
+    if (peso.present) {
+      map['peso'] = Variable<double>(peso.value);
+    }
+    if (descripcion.present) {
+      map['descripcion'] = Variable<String>(descripcion.value);
+    }
+    if (cantidadFotos.present) {
+      map['cantidad_fotos'] = Variable<int>(cantidadFotos.value);
+    }
+    if (autogenerado.present) {
+      map['autogenerado'] = Variable<bool>(autogenerado.value);
+    }
+    if (estadoEnvio.present) {
+      map['estado_envio'] = Variable<String>(
+        $EventosTable.$converterestadoEnvio.toSql(estadoEnvio.value),
+      );
+    }
+    if (codigoRechazo.present) {
+      map['codigo_rechazo'] = Variable<String>(codigoRechazo.value);
+    }
+    if (orden.present) {
+      map['orden'] = Variable<int>(orden.value);
+    }
+    if (intentos.present) {
+      map['intentos'] = Variable<int>(intentos.value);
+    }
+    if (choferCi.present) {
+      map['chofer_ci'] = Variable<String>(choferCi.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventosCompanion(')
+          ..write('id: $id, ')
+          ..write('guiaId: $guiaId, ')
+          ..write('tipo: $tipo, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('peso: $peso, ')
+          ..write('descripcion: $descripcion, ')
+          ..write('cantidadFotos: $cantidadFotos, ')
+          ..write('autogenerado: $autogenerado, ')
+          ..write('estadoEnvio: $estadoEnvio, ')
+          ..write('codigoRechazo: $codigoRechazo, ')
+          ..write('orden: $orden, ')
+          ..write('intentos: $intentos, ')
+          ..write('choferCi: $choferCi, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FotosEventoTable extends FotosEvento
+    with TableInfo<$FotosEventoTable, FilaFotoEvento> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FotosEventoTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _eventoIdMeta = const VerificationMeta(
+    'eventoId',
+  );
+  @override
+  late final GeneratedColumn<String> eventoId = GeneratedColumn<String>(
+    'evento_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _posicionMeta = const VerificationMeta(
+    'posicion',
+  );
+  @override
+  late final GeneratedColumn<int> posicion = GeneratedColumn<int>(
+    'posicion',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rutaMeta = const VerificationMeta('ruta');
+  @override
+  late final GeneratedColumn<String> ruta = GeneratedColumn<String>(
+    'ruta',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [eventoId, posicion, ruta];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fotos_evento';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FilaFotoEvento> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('evento_id')) {
+      context.handle(
+        _eventoIdMeta,
+        eventoId.isAcceptableOrUnknown(data['evento_id']!, _eventoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventoIdMeta);
+    }
+    if (data.containsKey('posicion')) {
+      context.handle(
+        _posicionMeta,
+        posicion.isAcceptableOrUnknown(data['posicion']!, _posicionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_posicionMeta);
+    }
+    if (data.containsKey('ruta')) {
+      context.handle(
+        _rutaMeta,
+        ruta.isAcceptableOrUnknown(data['ruta']!, _rutaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rutaMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {eventoId, posicion};
+  @override
+  FilaFotoEvento map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilaFotoEvento(
+      eventoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}evento_id'],
+      )!,
+      posicion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}posicion'],
+      )!,
+      ruta: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ruta'],
+      )!,
+    );
+  }
+
+  @override
+  $FotosEventoTable createAlias(String alias) {
+    return $FotosEventoTable(attachedDatabase, alias);
+  }
+}
+
+class FilaFotoEvento extends DataClass implements Insertable<FilaFotoEvento> {
+  final String eventoId;
+
+  /// Orden en que se suben, desde 0.
+  final int posicion;
+
+  /// Relativa al directorio de soporte de la app: en iOS la ruta absoluta
+  /// del contenedor cambia entre actualizaciones.
+  final String ruta;
+  const FilaFotoEvento({
+    required this.eventoId,
+    required this.posicion,
+    required this.ruta,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['evento_id'] = Variable<String>(eventoId);
+    map['posicion'] = Variable<int>(posicion);
+    map['ruta'] = Variable<String>(ruta);
+    return map;
+  }
+
+  FotosEventoCompanion toCompanion(bool nullToAbsent) {
+    return FotosEventoCompanion(
+      eventoId: Value(eventoId),
+      posicion: Value(posicion),
+      ruta: Value(ruta),
+    );
+  }
+
+  factory FilaFotoEvento.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilaFotoEvento(
+      eventoId: serializer.fromJson<String>(json['eventoId']),
+      posicion: serializer.fromJson<int>(json['posicion']),
+      ruta: serializer.fromJson<String>(json['ruta']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'eventoId': serializer.toJson<String>(eventoId),
+      'posicion': serializer.toJson<int>(posicion),
+      'ruta': serializer.toJson<String>(ruta),
+    };
+  }
+
+  FilaFotoEvento copyWith({String? eventoId, int? posicion, String? ruta}) =>
+      FilaFotoEvento(
+        eventoId: eventoId ?? this.eventoId,
+        posicion: posicion ?? this.posicion,
+        ruta: ruta ?? this.ruta,
+      );
+  FilaFotoEvento copyWithCompanion(FotosEventoCompanion data) {
+    return FilaFotoEvento(
+      eventoId: data.eventoId.present ? data.eventoId.value : this.eventoId,
+      posicion: data.posicion.present ? data.posicion.value : this.posicion,
+      ruta: data.ruta.present ? data.ruta.value : this.ruta,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilaFotoEvento(')
+          ..write('eventoId: $eventoId, ')
+          ..write('posicion: $posicion, ')
+          ..write('ruta: $ruta')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(eventoId, posicion, ruta);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilaFotoEvento &&
+          other.eventoId == this.eventoId &&
+          other.posicion == this.posicion &&
+          other.ruta == this.ruta);
+}
+
+class FotosEventoCompanion extends UpdateCompanion<FilaFotoEvento> {
+  final Value<String> eventoId;
+  final Value<int> posicion;
+  final Value<String> ruta;
+  final Value<int> rowid;
+  const FotosEventoCompanion({
+    this.eventoId = const Value.absent(),
+    this.posicion = const Value.absent(),
+    this.ruta = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FotosEventoCompanion.insert({
+    required String eventoId,
+    required int posicion,
+    required String ruta,
+    this.rowid = const Value.absent(),
+  }) : eventoId = Value(eventoId),
+       posicion = Value(posicion),
+       ruta = Value(ruta);
+  static Insertable<FilaFotoEvento> custom({
+    Expression<String>? eventoId,
+    Expression<int>? posicion,
+    Expression<String>? ruta,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (eventoId != null) 'evento_id': eventoId,
+      if (posicion != null) 'posicion': posicion,
+      if (ruta != null) 'ruta': ruta,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FotosEventoCompanion copyWith({
+    Value<String>? eventoId,
+    Value<int>? posicion,
+    Value<String>? ruta,
+    Value<int>? rowid,
+  }) {
+    return FotosEventoCompanion(
+      eventoId: eventoId ?? this.eventoId,
+      posicion: posicion ?? this.posicion,
+      ruta: ruta ?? this.ruta,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (eventoId.present) {
+      map['evento_id'] = Variable<String>(eventoId.value);
+    }
+    if (posicion.present) {
+      map['posicion'] = Variable<int>(posicion.value);
+    }
+    if (ruta.present) {
+      map['ruta'] = Variable<String>(ruta.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FotosEventoCompanion(')
+          ..write('eventoId: $eventoId, ')
+          ..write('posicion: $posicion, ')
+          ..write('ruta: $ruta, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1924,9 +2983,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $VehiculosTable vehiculos = $VehiculosTable(this);
+  late final $EventosTable eventos = $EventosTable(this);
+  late final $FotosEventoTable fotosEvento = $FotosEventoTable(this);
   late final GuiasDao guiasDao = GuiasDao(this as AppDatabase);
   late final EmpresasDao empresasDao = EmpresasDao(this as AppDatabase);
   late final VehiculosDao vehiculosDao = VehiculosDao(this as AppDatabase);
+  late final EventosDao eventosDao = EventosDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1936,6 +2998,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     empresas,
     sincronizaciones,
     vehiculos,
+    eventos,
+    fotosEvento,
   ];
 }
 
@@ -2959,6 +4023,546 @@ typedef $$VehiculosTableProcessedTableManager =
       FilaVehiculo,
       PrefetchHooks Function()
     >;
+typedef $$EventosTableCreateCompanionBuilder = EventosCompanion Function({
+  required String id,
+  required String guiaId,
+  required TipoEvento tipo,
+  required DateTime timestamp,
+  Value<double?> peso,
+  Value<String?> descripcion,
+  Value<int> cantidadFotos,
+  Value<bool?> autogenerado,
+  required EstadoEnvioEvento estadoEnvio,
+  Value<String?> codigoRechazo,
+  required int orden,
+  Value<int> intentos,
+  required String choferCi,
+  Value<int> rowid,
+});
+typedef $$EventosTableUpdateCompanionBuilder = EventosCompanion Function({
+  Value<String> id,
+  Value<String> guiaId,
+  Value<TipoEvento> tipo,
+  Value<DateTime> timestamp,
+  Value<double?> peso,
+  Value<String?> descripcion,
+  Value<int> cantidadFotos,
+  Value<bool?> autogenerado,
+  Value<EstadoEnvioEvento> estadoEnvio,
+  Value<String?> codigoRechazo,
+  Value<int> orden,
+  Value<int> intentos,
+  Value<String> choferCi,
+  Value<int> rowid,
+});
+
+class $$EventosTableFilterComposer
+    extends Composer<_$AppDatabase, $EventosTable> {
+  $$EventosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get guiaId => $composableBuilder(
+    column: $table.guiaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TipoEvento, TipoEvento, String> get tipo =>
+      $composableBuilder(
+        column: $table.tipo,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get peso => $composableBuilder(
+    column: $table.peso,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cantidadFotos => $composableBuilder(
+    column: $table.cantidadFotos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get autogenerado => $composableBuilder(
+    column: $table.autogenerado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<EstadoEnvioEvento, EstadoEnvioEvento, String>
+  get estadoEnvio => $composableBuilder(
+    column: $table.estadoEnvio,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get codigoRechazo => $composableBuilder(
+    column: $table.codigoRechazo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get orden => $composableBuilder(
+    column: $table.orden,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intentos => $composableBuilder(
+    column: $table.intentos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get choferCi => $composableBuilder(
+    column: $table.choferCi,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EventosTableOrderingComposer
+    extends Composer<_$AppDatabase, $EventosTable> {
+  $$EventosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get guiaId => $composableBuilder(
+    column: $table.guiaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get peso => $composableBuilder(
+    column: $table.peso,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cantidadFotos => $composableBuilder(
+    column: $table.cantidadFotos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get autogenerado => $composableBuilder(
+    column: $table.autogenerado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estadoEnvio => $composableBuilder(
+    column: $table.estadoEnvio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get codigoRechazo => $composableBuilder(
+    column: $table.codigoRechazo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get orden => $composableBuilder(
+    column: $table.orden,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intentos => $composableBuilder(
+    column: $table.intentos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get choferCi => $composableBuilder(
+    column: $table.choferCi,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EventosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EventosTable> {
+  $$EventosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get guiaId =>
+      $composableBuilder(column: $table.guiaId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TipoEvento, String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get timestamp =>
+      $composableBuilder(column: $table.timestamp, builder: (column) => column);
+
+  GeneratedColumn<double> get peso =>
+      $composableBuilder(column: $table.peso, builder: (column) => column);
+
+  GeneratedColumn<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cantidadFotos => $composableBuilder(
+    column: $table.cantidadFotos,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get autogenerado => $composableBuilder(
+    column: $table.autogenerado,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<EstadoEnvioEvento, String> get estadoEnvio =>
+      $composableBuilder(
+        column: $table.estadoEnvio,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get codigoRechazo => $composableBuilder(
+    column: $table.codigoRechazo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get orden =>
+      $composableBuilder(column: $table.orden, builder: (column) => column);
+
+  GeneratedColumn<int> get intentos =>
+      $composableBuilder(column: $table.intentos, builder: (column) => column);
+
+  GeneratedColumn<String> get choferCi =>
+      $composableBuilder(column: $table.choferCi, builder: (column) => column);
+}
+
+class $$EventosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EventosTable,
+          FilaEvento,
+          $$EventosTableFilterComposer,
+          $$EventosTableOrderingComposer,
+          $$EventosTableAnnotationComposer,
+          $$EventosTableCreateCompanionBuilder,
+          $$EventosTableUpdateCompanionBuilder,
+          (
+            FilaEvento,
+            BaseReferences<_$AppDatabase, $EventosTable, FilaEvento>,
+          ),
+          FilaEvento,
+          PrefetchHooks Function()
+        > {
+  $$EventosTableTableManager(_$AppDatabase db, $EventosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EventosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EventosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EventosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> guiaId = const Value.absent(),
+                Value<TipoEvento> tipo = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<double?> peso = const Value.absent(),
+                Value<String?> descripcion = const Value.absent(),
+                Value<int> cantidadFotos = const Value.absent(),
+                Value<bool?> autogenerado = const Value.absent(),
+                Value<EstadoEnvioEvento> estadoEnvio = const Value.absent(),
+                Value<String?> codigoRechazo = const Value.absent(),
+                Value<int> orden = const Value.absent(),
+                Value<int> intentos = const Value.absent(),
+                Value<String> choferCi = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EventosCompanion(
+                id: id,
+                guiaId: guiaId,
+                tipo: tipo,
+                timestamp: timestamp,
+                peso: peso,
+                descripcion: descripcion,
+                cantidadFotos: cantidadFotos,
+                autogenerado: autogenerado,
+                estadoEnvio: estadoEnvio,
+                codigoRechazo: codigoRechazo,
+                orden: orden,
+                intentos: intentos,
+                choferCi: choferCi,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String guiaId,
+                required TipoEvento tipo,
+                required DateTime timestamp,
+                Value<double?> peso = const Value.absent(),
+                Value<String?> descripcion = const Value.absent(),
+                Value<int> cantidadFotos = const Value.absent(),
+                Value<bool?> autogenerado = const Value.absent(),
+                required EstadoEnvioEvento estadoEnvio,
+                Value<String?> codigoRechazo = const Value.absent(),
+                required int orden,
+                Value<int> intentos = const Value.absent(),
+                required String choferCi,
+                Value<int> rowid = const Value.absent(),
+              }) => EventosCompanion.insert(
+                id: id,
+                guiaId: guiaId,
+                tipo: tipo,
+                timestamp: timestamp,
+                peso: peso,
+                descripcion: descripcion,
+                cantidadFotos: cantidadFotos,
+                autogenerado: autogenerado,
+                estadoEnvio: estadoEnvio,
+                codigoRechazo: codigoRechazo,
+                orden: orden,
+                intentos: intentos,
+                choferCi: choferCi,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EventosTable, FilaEvento>(table),
+                  BaseReferences<_$AppDatabase, $EventosTable, FilaEvento>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EventosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EventosTable,
+      FilaEvento,
+      $$EventosTableFilterComposer,
+      $$EventosTableOrderingComposer,
+      $$EventosTableAnnotationComposer,
+      $$EventosTableCreateCompanionBuilder,
+      $$EventosTableUpdateCompanionBuilder,
+      (FilaEvento, BaseReferences<_$AppDatabase, $EventosTable, FilaEvento>),
+      FilaEvento,
+      PrefetchHooks Function()
+    >;
+typedef $$FotosEventoTableCreateCompanionBuilder =
+    FotosEventoCompanion Function({
+      required String eventoId,
+      required int posicion,
+      required String ruta,
+      Value<int> rowid,
+    });
+typedef $$FotosEventoTableUpdateCompanionBuilder =
+    FotosEventoCompanion Function({
+      Value<String> eventoId,
+      Value<int> posicion,
+      Value<String> ruta,
+      Value<int> rowid,
+    });
+
+class $$FotosEventoTableFilterComposer
+    extends Composer<_$AppDatabase, $FotosEventoTable> {
+  $$FotosEventoTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get eventoId => $composableBuilder(
+    column: $table.eventoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get posicion => $composableBuilder(
+    column: $table.posicion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ruta => $composableBuilder(
+    column: $table.ruta,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FotosEventoTableOrderingComposer
+    extends Composer<_$AppDatabase, $FotosEventoTable> {
+  $$FotosEventoTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get eventoId => $composableBuilder(
+    column: $table.eventoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get posicion => $composableBuilder(
+    column: $table.posicion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ruta => $composableBuilder(
+    column: $table.ruta,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FotosEventoTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FotosEventoTable> {
+  $$FotosEventoTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get eventoId =>
+      $composableBuilder(column: $table.eventoId, builder: (column) => column);
+
+  GeneratedColumn<int> get posicion =>
+      $composableBuilder(column: $table.posicion, builder: (column) => column);
+
+  GeneratedColumn<String> get ruta =>
+      $composableBuilder(column: $table.ruta, builder: (column) => column);
+}
+
+class $$FotosEventoTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FotosEventoTable,
+          FilaFotoEvento,
+          $$FotosEventoTableFilterComposer,
+          $$FotosEventoTableOrderingComposer,
+          $$FotosEventoTableAnnotationComposer,
+          $$FotosEventoTableCreateCompanionBuilder,
+          $$FotosEventoTableUpdateCompanionBuilder,
+          (
+            FilaFotoEvento,
+            BaseReferences<_$AppDatabase, $FotosEventoTable, FilaFotoEvento>,
+          ),
+          FilaFotoEvento,
+          PrefetchHooks Function()
+        > {
+  $$FotosEventoTableTableManager(_$AppDatabase db, $FotosEventoTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FotosEventoTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FotosEventoTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FotosEventoTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> eventoId = const Value.absent(),
+                Value<int> posicion = const Value.absent(),
+                Value<String> ruta = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FotosEventoCompanion(
+                eventoId: eventoId,
+                posicion: posicion,
+                ruta: ruta,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String eventoId,
+                required int posicion,
+                required String ruta,
+                Value<int> rowid = const Value.absent(),
+              }) => FotosEventoCompanion.insert(
+                eventoId: eventoId,
+                posicion: posicion,
+                ruta: ruta,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FotosEventoTable, FilaFotoEvento>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FotosEventoTable,
+                    FilaFotoEvento
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FotosEventoTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FotosEventoTable,
+      FilaFotoEvento,
+      $$FotosEventoTableFilterComposer,
+      $$FotosEventoTableOrderingComposer,
+      $$FotosEventoTableAnnotationComposer,
+      $$FotosEventoTableCreateCompanionBuilder,
+      $$FotosEventoTableUpdateCompanionBuilder,
+      (
+        FilaFotoEvento,
+        BaseReferences<_$AppDatabase, $FotosEventoTable, FilaFotoEvento>,
+      ),
+      FilaFotoEvento,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2971,6 +4575,10 @@ class $AppDatabaseManager {
       $$SincronizacionesTableTableManager(_db, _db.sincronizaciones);
   $$VehiculosTableTableManager get vehiculos =>
       $$VehiculosTableTableManager(_db, _db.vehiculos);
+  $$EventosTableTableManager get eventos =>
+      $$EventosTableTableManager(_db, _db.eventos);
+  $$FotosEventoTableTableManager get fotosEvento =>
+      $$FotosEventoTableTableManager(_db, _db.fotosEvento);
 }
 
 // **************************************************************************

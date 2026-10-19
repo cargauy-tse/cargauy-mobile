@@ -245,6 +245,48 @@ void main() {
       expect(await baseDeDatos.select(baseDeDatos.empresas).get(), isEmpty);
     });
 
+    Future<void> insertarEvento(String id, {String ci = '12345678'}) =>
+        baseDeDatos.eventosDao.insertar(filaEvento(id, choferCi: ci), []);
+
+    Future<List<String>> eventos() async => [
+      for (final e in await baseDeDatos.select(baseDeDatos.eventos).get()) e.id,
+    ];
+
+    test('cerrarSesion también borra los eventos sin enviar', () async {
+      crear(guardada: sesionGuardada(), responder: (_) => (200, sesionJson()));
+      await repositorio.inicializar();
+      await insertarEvento('a');
+
+      await repositorio.cerrarSesion();
+
+      expect(await eventos(), isEmpty);
+    });
+
+    test('un cierre forzado conserva los eventos sin enviar', () async {
+      crear(guardada: sesionGuardada(), responder: (_) => (200, sesionJson()));
+      await repositorio.inicializar();
+      await insertarEmpresa();
+      await insertarEvento('a');
+
+      await repositorio.cerrarSesion(forzado: true);
+
+      expect(await baseDeDatos.select(baseDeDatos.empresas).get(), isEmpty);
+      expect(await eventos(), ['a']);
+    });
+
+    test('iniciarSesion conserva los eventos del mismo chofer', () async {
+      crear(
+        retorno: Uri.parse('cargauy://auth#ticket=abc'),
+        responder: (_) => (200, sesionJson(token: 'jwt')),
+      );
+      await insertarEvento('mio');
+      await insertarEvento('ajeno', ci: '87654321');
+
+      await repositorio.iniciarSesion();
+
+      expect(await eventos(), ['mio']);
+    });
+
     test('iniciarSesion borra los de una sesión anterior', () async {
       crear(
         retorno: Uri.parse('cargauy://auth#ticket=abc'),

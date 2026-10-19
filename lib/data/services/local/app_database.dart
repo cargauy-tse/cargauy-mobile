@@ -3,11 +3,15 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../domain/models/enums_evento.dart';
 import '../../../domain/models/enums_guia.dart';
 import 'daos/empresas_dao.dart';
+import 'daos/eventos_dao.dart';
 import 'daos/guias_dao.dart';
 import 'daos/vehiculos_dao.dart';
 import 'tables/tabla_empresas.dart';
+import 'tables/tabla_eventos.dart';
+import 'tables/tabla_fotos_evento.dart';
 import 'tables/tabla_guias.dart';
 import 'tables/tabla_sincronizaciones.dart';
 import 'tables/tabla_vehiculos.dart';
@@ -27,15 +31,15 @@ AppDatabase appDatabase(Ref ref) {
 /// Tables live in `tables/` (one file per table) and are registered in
 /// [DriftDatabase.tables]; queries live in DAOs under `daos/`.
 @DriftDatabase(
-  tables: [Guias, Empresas, Sincronizaciones, Vehiculos],
-  daos: [GuiasDao, EmpresasDao, VehiculosDao],
+  tables: [Guias, Empresas, Sincronizaciones, Vehiculos, Eventos, FotosEvento],
+  daos: [GuiasDao, EmpresasDao, VehiculosDao, EventosDao],
 )
 class AppDatabase extends _$AppDatabase {
   /// Pass an [executor] in tests, e.g. `NativeDatabase.memory()`.
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,15 +54,35 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.createTable(vehiculos);
       }
+      if (from < 4) {
+        await m.createTable(eventos);
+        await m.createTable(fotosEvento);
+      }
     },
   );
 
-  /// Borra todos los datos del usuario (al cerrar o iniciar sesión).
-  Future<void> borrarTodo() => transaction(() async {
-    for (final tabla in allTables) {
-      await delete(tabla).go();
-    }
-  });
+  /// Borra todos los datos del usuario (al cerrar o iniciar sesión). Con
+  /// [conservarEventosDe] se mantienen los eventos de ese chofer, para no
+  /// perder los que faltan enviar cuando vence la sesión.
+  Future<void> borrarTodo({String? conservarEventosDe}) =>
+      transaction(() async {
+        for (final tabla in allTables) {
+          if (conservarEventosDe == null ||
+              (tabla != eventos && tabla != fotosEvento)) {
+            await delete(tabla).go();
+          }
+        }
+        if (conservarEventosDe == null) return;
+        await (delete(
+          eventos,
+        )..where((e) => e.choferCi.equals(conservarEventosDe).not())).go();
+        await (delete(fotosEvento)..where(
+              (f) => notExistsQuery(
+                select(eventos)..where((e) => e.id.equalsExp(f.eventoId)),
+              ),
+            ))
+            .go();
+      });
 
   static QueryExecutor _openConnection() => driftDatabase(
     name: 'carga_uy',

@@ -3,12 +3,16 @@ import 'dart:async';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../data/repositories/repositorio_eventos.dart';
 import '../../../data/repositories/repositorio_guias.dart';
 import '../../../data/repositories/repositorio_vehiculos.dart';
+import '../../../domain/models/enums_evento.dart';
 import '../../../domain/models/error_sincronizacion.dart';
+import '../../../domain/models/evento_viaje.dart';
 import '../../../domain/models/guia.dart';
 import '../../../domain/models/vehiculo.dart';
 import '../../../domain/use_cases/abrir_ruta_en_mapas.dart';
+import '../../../utils/reloj.dart';
 import '../../../utils/result.dart';
 
 part 'detalle_guia_view_model.freezed.dart';
@@ -27,6 +31,15 @@ enum EstadoVehiculo {
   noDisponible,
 }
 
+/// Por qué no se puede iniciar el viaje de una guía.
+enum ImpedimentoInicio {
+  /// El chofer ya tiene otro viaje en curso.
+  otraGuiaEnCurso,
+
+  /// Todavía no llegó el día de salida.
+  fechaFutura,
+}
+
 @freezed
 abstract class DetalleGuiaState with _$DetalleGuiaState {
   const factory DetalleGuiaState({
@@ -42,6 +55,12 @@ abstract class DetalleGuiaState with _$DetalleGuiaState {
 
     /// Error del último intento de traer el vehículo.
     ErrorSincronizacion? errorVehiculo,
+
+    /// En orden cronológico, incluidos los que faltan enviar.
+    @Default([]) List<EventoViaje> eventos,
+
+    /// Id de la guía con el viaje en curso, sea esta u otra.
+    String? guiaEnCursoId,
   }) = _DetalleGuiaState;
 
   const DetalleGuiaState._();
@@ -56,8 +75,8 @@ abstract class DetalleGuiaState with _$DetalleGuiaState {
   }
 }
 
-/// Una guía con su vehículo. Ambos se leen de la base local; el vehículo se
-/// refresca al abrir la pantalla.
+/// Una guía con su vehículo y sus eventos. Se leen de la base local; el
+/// vehículo y los eventos se refrescan al abrir la pantalla.
 @riverpod
 class DetalleGuiaViewModel extends _$DetalleGuiaViewModel {
   StreamSubscription<Vehiculo?>? _vehiculo;
@@ -68,12 +87,62 @@ class DetalleGuiaViewModel extends _$DetalleGuiaViewModel {
         .watch(repositorioGuiasProvider)
         .observarGuia(guiaId)
         .listen(_alCambiarGuia);
+    final enCurso = ref
+        .watch(repositorioGuiasProvider)
+        .observarGuiaEnCurso()
+        .listen((g) => state = state.copyWith(guiaEnCursoId: g?.id));
+    final repositorioEventos = ref.watch(repositorioEventosProvider);
+    final eventos = repositorioEventos
+        .observarEventos(guiaId)
+        .listen((e) => state = state.copyWith(eventos: e));
+    // Sin conexión se ven los guardados.
+    unawaited(repositorioEventos.refrescar(guiaId));
     ref.onDispose(() {
       guia.cancel();
+      enCurso.cancel();
+      eventos.cancel();
       _vehiculo?.cancel();
     });
     return const DetalleGuiaState();
   }
+
+  /// `null` si se puede iniciar el viaje (o la guía todavía no se leyó).
+  ImpedimentoInicio? get impedimentoInicio {
+    final guia = state.guia;
+    if (guia == null) return null;
+    final enCurso = state.guiaEnCursoId;
+    if (enCurso != null && enCurso != guiaId) {
+      return ImpedimentoInicio.otraGuiaEnCurso;
+    }
+    // La fecha es la medianoche local del día de salida: se puede iniciar
+    // desde ese día, también si ya pasó.
+    final ahora = ref.read(relojProvider)();
+    if (guia.fecha.isAfter(DateTime(ahora.year, ahora.month, ahora.day))) {
+      return ImpedimentoInicio.fechaFutura;
+    }
+    return null;
+  }
+
+  /// Registra el inicio del viaje; `false` si no se pudo guardar o si
+  /// [impedimentoInicio] no lo permite.
+  Future<bool> iniciarViaje() async {
+    if (impedimentoInicio != null) return false;
+    return _registrar(TipoEvento.inicio);
+  }
+
+  /// Registra el fin del viaje; `false` si no se pudo guardar.
+  Future<bool> finalizarViaje() => _registrar(TipoEvento.fin);
+
+  Future<bool> _registrar(TipoEvento tipo) async {
+    final resultado = await ref
+        .read(repositorioEventosProvider)
+        .registrar(guiaId: guiaId, tipo: tipo);
+    return resultado is Ok;
+  }
+
+  /// Quita un evento rechazado de la lista.
+  Future<void> descartarEvento(String id) =>
+      ref.read(repositorioEventosProvider).descartarRechazado(id);
 
   /// Vuelve a pedir el vehículo; si está en caché se sigue mostrando.
   Future<void> refrescarVehiculo() async {

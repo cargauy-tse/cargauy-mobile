@@ -68,26 +68,43 @@ class PantallaAjustes extends ConsumerWidget {
               alignment: Alignment.bottomCenter,
               child: Padding(
                 padding: const EdgeInsets.all(Dimens.paddingM),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: tema.colorScheme.error,
-                      side: BorderSide(color: tema.colorScheme.error),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: Dimens.paddingM,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: tema.colorScheme.error,
+                          side: BorderSide(color: tema.colorScheme.error),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: Dimens.paddingM,
+                          ),
+                        ),
+                        icon: const Icon(Icons.logout),
+                        label: const Text('Cerrar sesión'),
+                        onPressed: () async {
+                          final viewModel = ref.read(
+                            ajustesViewModelProvider.notifier,
+                          );
+                          final sinEnviar = await viewModel
+                              .contarEventosSinEnviar();
+                          if (!context.mounted) return;
+                          if (await _confirmarCierre(context, sinEnviar)) {
+                            await viewModel.cerrarSesion();
+                          }
+                        },
                       ),
                     ),
-                    icon: const Icon(Icons.logout),
-                    label: const Text('Cerrar sesión'),
-                    onPressed: () async {
-                      if (await _confirmarCierre(context)) {
-                        await ref
-                            .read(ajustesViewModelProvider.notifier)
-                            .cerrarSesion();
-                      }
-                    },
-                  ),
+                    const SizedBox(height: Dimens.paddingM),
+                    Text(
+                      // Vacío mientras se lee la versión, para no mover el botón.
+                      'CargaUY ${ref.watch(versionAppProvider).value ?? ''}',
+                      style: tema.textTheme.bodySmall?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -97,7 +114,8 @@ class PantallaAjustes extends ConsumerWidget {
     );
   }
 
-  Future<bool> _confirmarCierre(BuildContext context) async {
+  /// Con [sinEnviar] > 0 avisa que esos eventos se pierden.
+  Future<bool> _confirmarCierre(BuildContext context, int sinEnviar) async {
     final tema = Theme.of(context);
     final confirmado = await showDialog<bool>(
       context: context,
@@ -106,6 +124,15 @@ class PantallaAjustes extends ConsumerWidget {
         backgroundColor: tema.colorScheme.surface,
         icon: Icon(Icons.logout, color: tema.colorScheme.error),
         title: const Text('¿Cerrar sesión?'),
+        content: sinEnviar == 0
+            ? null
+            : Text(
+                sinEnviar == 1
+                    ? 'Tiene 1 evento sin enviar. Si cierra sesión se pierde.'
+                    : 'Tiene $sinEnviar eventos sin enviar. Si cierra sesión '
+                          'se pierden.',
+                textAlign: TextAlign.center,
+              ),
         actionsAlignment: MainAxisAlignment.spaceBetween,
         actions: [
           TextButton(

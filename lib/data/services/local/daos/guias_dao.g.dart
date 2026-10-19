@@ -8,6 +8,7 @@ mixin _$GuiasDaoMixin on DatabaseAccessor<AppDatabase> {
   $EmpresasTable get empresas => attachedDatabase.empresas;
   $SincronizacionesTable get sincronizaciones =>
       attachedDatabase.sincronizaciones;
+  $EventosTable get eventos => attachedDatabase.eventos;
   GuiasDaoManager get managers => GuiasDaoManager(this);
 }
 
@@ -23,4 +24,6 @@ class GuiasDaoManager {
         _db.attachedDatabase,
         _db.sincronizaciones,
       );
+  $$EventosTableTableManager get eventos =>
+      $$EventosTableTableManager(_db.attachedDatabase, _db.eventos);
 }

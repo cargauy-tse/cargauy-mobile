@@ -19,7 +19,9 @@ mixin _$DetalleGuiaState {
  Guia? get guia; bool get guiaLeida;/// `null` mientras no esté en caché.
  Vehiculo? get vehiculo;/// Si ya se leyó el vehículo de la base local.
  bool get vehiculoLeido;/// Error del último intento de traer el vehículo.
- ErrorSincronizacion? get errorVehiculo;
+ ErrorSincronizacion? get errorVehiculo;/// En orden cronológico, incluidos los que faltan enviar.
+ List<EventoViaje> get eventos;/// Id de la guía con el viaje en curso, sea esta u otra.
+ String? get guiaEnCursoId;
 /// Create a copy of DetalleGuiaState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +33,20 @@ $DetalleGuiaStateCopyWith<DetalleGuiaState> get copyWith => _$DetalleGuiaStateCo
 @override
 bool operator ==(Object other) {
   final _this = this as DetalleGuiaState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DetalleGuiaState&&(identical(other.guia, _this.guia) || other.guia == _this.guia)&&(identical(other.guiaLeida, _this.guiaLeida) || other.guiaLeida == _this.guiaLeida)&&(identical(other.vehiculo, _this.vehiculo) || other.vehiculo == _this.vehiculo)&&(identical(other.vehiculoLeido, _this.vehiculoLeido) || other.vehiculoLeido == _this.vehiculoLeido)&&(identical(other.errorVehiculo, _this.errorVehiculo) || other.errorVehiculo == _this.errorVehiculo));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DetalleGuiaState&&(identical(other.guia, _this.guia) || other.guia == _this.guia)&&(identical(other.guiaLeida, _this.guiaLeida) || other.guiaLeida == _this.guiaLeida)&&(identical(other.vehiculo, _this.vehiculo) || other.vehiculo == _this.vehiculo)&&(identical(other.vehiculoLeido, _this.vehiculoLeido) || other.vehiculoLeido == _this.vehiculoLeido)&&(identical(other.errorVehiculo, _this.errorVehiculo) || other.errorVehiculo == _this.errorVehiculo)&&const DeepCollectionEquality().equals(other.eventos, _this.eventos)&&(identical(other.guiaEnCursoId, _this.guiaEnCursoId) || other.guiaEnCursoId == _this.guiaEnCursoId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DetalleGuiaState;
-  return Object.hash(runtimeType,_this.guia,_this.guiaLeida,_this.vehiculo,_this.vehiculoLeido,_this.errorVehiculo);
+  return Object.hash(runtimeType,_this.guia,_this.guiaLeida,_this.vehiculo,_this.vehiculoLeido,_this.errorVehiculo,const DeepCollectionEquality().hash(_this.eventos),_this.guiaEnCursoId);
 }
 
 @override
 String toString() {
   final _this = this as DetalleGuiaState;
-  return 'DetalleGuiaState(guia: ${_this.guia}, guiaLeida: ${_this.guiaLeida}, vehiculo: ${_this.vehiculo}, vehiculoLeido: ${_this.vehiculoLeido}, errorVehiculo: ${_this.errorVehiculo})';
+  return 'DetalleGuiaState(guia: ${_this.guia}, guiaLeida: ${_this.guiaLeida}, vehiculo: ${_this.vehiculo}, vehiculoLeido: ${_this.vehiculoLeido}, errorVehiculo: ${_this.errorVehiculo}, eventos: ${_this.eventos}, guiaEnCursoId: ${_this.guiaEnCursoId})';
 }
 
 
@@ -55,7 +57,7 @@ abstract mixin class $DetalleGuiaStateCopyWith<$Res>  {
   factory $DetalleGuiaStateCopyWith(DetalleGuiaState value, $Res Function(DetalleGuiaState) _then) = _$DetalleGuiaStateCopyWithImpl;
 @useResult
 $Res call({
- Guia? guia, bool guiaLeida, Vehiculo? vehiculo, bool vehiculoLeido, ErrorSincronizacion? errorVehiculo
+ Guia? guia, bool guiaLeida, Vehiculo? vehiculo, bool vehiculoLeido, ErrorSincronizacion? errorVehiculo, List<EventoViaje> eventos, String? guiaEnCursoId
 });
 
 
@@ -72,14 +74,16 @@ class _$DetalleGuiaStateCopyWithImpl<$Res>
 
 /// Create a copy of DetalleGuiaState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? guia = freezed,Object? guiaLeida = null,Object? vehiculo = freezed,Object? vehiculoLeido = null,Object? errorVehiculo = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? guia = freezed,Object? guiaLeida = null,Object? vehiculo = freezed,Object? vehiculoLeido = null,Object? errorVehiculo = freezed,Object? eventos = null,Object? guiaEnCursoId = freezed,}) {
   return _then(DetalleGuiaState(
 guia: freezed == guia ? _self.guia : guia // ignore: cast_nullable_to_non_nullable
 as Guia?,guiaLeida: null == guiaLeida ? _self.guiaLeida : guiaLeida // ignore: cast_nullable_to_non_nullable
 as bool,vehiculo: freezed == vehiculo ? _self.vehiculo : vehiculo // ignore: cast_nullable_to_non_nullable
 as Vehiculo?,vehiculoLeido: null == vehiculoLeido ? _self.vehiculoLeido : vehiculoLeido // ignore: cast_nullable_to_non_nullable
 as bool,errorVehiculo: freezed == errorVehiculo ? _self.errorVehiculo : errorVehiculo // ignore: cast_nullable_to_non_nullable
-as ErrorSincronizacion?,
+as ErrorSincronizacion?,eventos: null == eventos ? _self.eventos : eventos // ignore: cast_nullable_to_non_nullable
+as List<EventoViaje>,guiaEnCursoId: freezed == guiaEnCursoId ? _self.guiaEnCursoId : guiaEnCursoId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of DetalleGuiaState
@@ -188,10 +192,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Guia? guia,  bool guiaLeida,  Vehiculo? vehiculo,  bool vehiculoLeido,  ErrorSincronizacion? errorVehiculo)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Guia? guia,  bool guiaLeida,  Vehiculo? vehiculo,  bool vehiculoLeido,  ErrorSincronizacion? errorVehiculo,  List<EventoViaje> eventos,  String? guiaEnCursoId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DetalleGuiaState() when $default != null:
-return $default(_that.guia,_that.guiaLeida,_that.vehiculo,_that.vehiculoLeido,_that.errorVehiculo);case _:
+return $default(_that.guia,_that.guiaLeida,_that.vehiculo,_that.vehiculoLeido,_that.errorVehiculo,_that.eventos,_that.guiaEnCursoId);case _:
   return orElse();
 
 }
@@ -209,10 +213,10 @@ return $default(_that.guia,_that.guiaLeida,_that.vehiculo,_that.vehiculoLeido,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Guia? guia,  bool guiaLeida,  Vehiculo? vehiculo,  bool vehiculoLeido,  ErrorSincronizacion? errorVehiculo)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Guia? guia,  bool guiaLeida,  Vehiculo? vehiculo,  bool vehiculoLeido,  ErrorSincronizacion? errorVehiculo,  List<EventoViaje> eventos,  String? guiaEnCursoId)  $default,) {final _that = this;
 switch (_that) {
 case _DetalleGuiaState():
-return $default(_that.guia,_that.guiaLeida,_that.vehiculo,_that.vehiculoLeido,_that.errorVehiculo);case _:
+return $default(_that.guia,_that.guiaLeida,_that.vehiculo,_that.vehiculoLeido,_that.errorVehiculo,_that.eventos,_that.guiaEnCursoId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -229,10 +233,10 @@ return $default(_that.guia,_that.guiaLeida,_that.vehiculo,_that.vehiculoLeido,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Guia? guia,  bool guiaLeida,  Vehiculo? vehiculo,  bool vehiculoLeido,  ErrorSincronizacion? errorVehiculo)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Guia? guia,  bool guiaLeida,  Vehiculo? vehiculo,  bool vehiculoLeido,  ErrorSincronizacion? errorVehiculo,  List<EventoViaje> eventos,  String? guiaEnCursoId)?  $default,) {final _that = this;
 switch (_that) {
 case _DetalleGuiaState() when $default != null:
-return $default(_that.guia,_that.guiaLeida,_that.vehiculo,_that.vehiculoLeido,_that.errorVehiculo);case _:
+return $default(_that.guia,_that.guiaLeida,_that.vehiculo,_that.vehiculoLeido,_that.errorVehiculo,_that.eventos,_that.guiaEnCursoId);case _:
   return null;
 
 }
@@ -244,7 +248,7 @@ return $default(_that.guia,_that.guiaLeida,_that.vehiculo,_that.vehiculoLeido,_t
 
 
 class _DetalleGuiaState extends DetalleGuiaState {
-  const _DetalleGuiaState({this.guia, this.guiaLeida = false, this.vehiculo, this.vehiculoLeido = false, this.errorVehiculo}): super._();
+  const _DetalleGuiaState({this.guia, this.guiaLeida = false, this.vehiculo, this.vehiculoLeido = false, this.errorVehiculo,  List<EventoViaje> eventos = const [], this.guiaEnCursoId}): _eventos = eventos,super._();
   
 
 /// `null` antes de la primera lectura o si la guía ya no está.
@@ -256,6 +260,17 @@ class _DetalleGuiaState extends DetalleGuiaState {
 @override@JsonKey() final  bool vehiculoLeido;
 /// Error del último intento de traer el vehículo.
 @override final  ErrorSincronizacion? errorVehiculo;
+/// En orden cronológico, incluidos los que faltan enviar.
+ final  List<EventoViaje> _eventos;
+/// En orden cronológico, incluidos los que faltan enviar.
+@override@JsonKey() List<EventoViaje> get eventos {
+  if (_eventos is EqualUnmodifiableListView) return _eventos;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_eventos);
+}
+
+/// Id de la guía con el viaje en curso, sea esta u otra.
+@override final  String? guiaEnCursoId;
 
 /// Create a copy of DetalleGuiaState
 /// with the given fields replaced by the non-null parameter values.
@@ -267,18 +282,18 @@ _$DetalleGuiaStateCopyWith<_DetalleGuiaState> get copyWith => __$DetalleGuiaStat
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DetalleGuiaState&&(identical(other.guia, guia) || other.guia == guia)&&(identical(other.guiaLeida, guiaLeida) || other.guiaLeida == guiaLeida)&&(identical(other.vehiculo, vehiculo) || other.vehiculo == vehiculo)&&(identical(other.vehiculoLeido, vehiculoLeido) || other.vehiculoLeido == vehiculoLeido)&&(identical(other.errorVehiculo, errorVehiculo) || other.errorVehiculo == errorVehiculo));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DetalleGuiaState&&(identical(other.guia, guia) || other.guia == guia)&&(identical(other.guiaLeida, guiaLeida) || other.guiaLeida == guiaLeida)&&(identical(other.vehiculo, vehiculo) || other.vehiculo == vehiculo)&&(identical(other.vehiculoLeido, vehiculoLeido) || other.vehiculoLeido == vehiculoLeido)&&(identical(other.errorVehiculo, errorVehiculo) || other.errorVehiculo == errorVehiculo)&&const DeepCollectionEquality().equals(other.eventos, _eventos)&&(identical(other.guiaEnCursoId, guiaEnCursoId) || other.guiaEnCursoId == guiaEnCursoId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,guia,guiaLeida,vehiculo,vehiculoLeido,errorVehiculo);
+    return Object.hash(runtimeType,guia,guiaLeida,vehiculo,vehiculoLeido,errorVehiculo,const DeepCollectionEquality().hash(_eventos),guiaEnCursoId);
 }
 
 @override
 String toString() {
-    return 'DetalleGuiaState(guia: $guia, guiaLeida: $guiaLeida, vehiculo: $vehiculo, vehiculoLeido: $vehiculoLeido, errorVehiculo: $errorVehiculo)';
+    return 'DetalleGuiaState(guia: $guia, guiaLeida: $guiaLeida, vehiculo: $vehiculo, vehiculoLeido: $vehiculoLeido, errorVehiculo: $errorVehiculo, eventos: $eventos, guiaEnCursoId: $guiaEnCursoId)';
 }
 
 
@@ -289,7 +304,7 @@ abstract mixin class _$DetalleGuiaStateCopyWith<$Res> implements $DetalleGuiaSta
   factory _$DetalleGuiaStateCopyWith(_DetalleGuiaState value, $Res Function(_DetalleGuiaState) _then) = __$DetalleGuiaStateCopyWithImpl;
 @override @useResult
 $Res call({
- Guia? guia, bool guiaLeida, Vehiculo? vehiculo, bool vehiculoLeido, ErrorSincronizacion? errorVehiculo
+ Guia? guia, bool guiaLeida, Vehiculo? vehiculo, bool vehiculoLeido, ErrorSincronizacion? errorVehiculo, List<EventoViaje> eventos, String? guiaEnCursoId
 });
 
 
@@ -306,14 +321,16 @@ class __$DetalleGuiaStateCopyWithImpl<$Res>
 
 /// Create a copy of DetalleGuiaState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? guia = freezed,Object? guiaLeida = null,Object? vehiculo = freezed,Object? vehiculoLeido = null,Object? errorVehiculo = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? guia = freezed,Object? guiaLeida = null,Object? vehiculo = freezed,Object? vehiculoLeido = null,Object? errorVehiculo = freezed,Object? eventos = null,Object? guiaEnCursoId = freezed,}) {
   return _then(_DetalleGuiaState(
 guia: freezed == guia ? _self.guia : guia // ignore: cast_nullable_to_non_nullable
 as Guia?,guiaLeida: null == guiaLeida ? _self.guiaLeida : guiaLeida // ignore: cast_nullable_to_non_nullable
 as bool,vehiculo: freezed == vehiculo ? _self.vehiculo : vehiculo // ignore: cast_nullable_to_non_nullable
 as Vehiculo?,vehiculoLeido: null == vehiculoLeido ? _self.vehiculoLeido : vehiculoLeido // ignore: cast_nullable_to_non_nullable
 as bool,errorVehiculo: freezed == errorVehiculo ? _self.errorVehiculo : errorVehiculo // ignore: cast_nullable_to_non_nullable
-as ErrorSincronizacion?,
+as ErrorSincronizacion?,eventos: null == eventos ? _self._eventos : eventos // ignore: cast_nullable_to_non_nullable
+as List<EventoViaje>,guiaEnCursoId: freezed == guiaEnCursoId ? _self.guiaEnCursoId : guiaEnCursoId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

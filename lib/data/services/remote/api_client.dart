@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../config/env.dart';
 import '../../repositories/repositorio_auth.dart';
 import 'dtos/empresa_dto.dart';
+import 'dtos/evento_dto.dart';
 import 'dtos/guia_dto.dart';
 import 'dtos/pagina_dto.dart';
 import 'dtos/sesion_dto.dart';
@@ -16,7 +19,8 @@ part 'api_client.g.dart';
 @Riverpod(keepAlive: true)
 ApiClient apiClient(Ref ref) => ApiClient(
   obtenerToken: () => ref.read(repositorioAuthProvider).token,
-  alRecibirNoAutorizado: () => ref.read(repositorioAuthProvider).cerrarSesion(),
+  alRecibirNoAutorizado: () =>
+      ref.read(repositorioAuthProvider).cerrarSesion(forzado: true),
 );
 
 /// HTTP client for the CargaUY backend.
@@ -123,6 +127,44 @@ class ApiClient {
   Future<VehiculoDto> obtenerVehiculo(String id) async {
     final respuesta = await dio.get<Map<String, dynamic>>('/vehiculos/$id');
     return VehiculoDto.fromJson(respuesta.data!);
+  }
+
+  /// Eventos del viaje de la guía, en orden cronológico. No es paginado.
+  Future<List<EventoDto>> listarEventos(String guiaId) async {
+    final respuesta = await dio.get<List<dynamic>>('/guias/$guiaId/eventos');
+    return [
+      for (final json in respuesta.data!)
+        EventoDto.fromJson(json as Map<String, dynamic>),
+    ];
+  }
+
+  /// Registra un evento. Es idempotente por `evento['id']`: si ya existe en
+  /// la guía responde 200 con el existente (sin volver a validar ni guardar
+  /// [fotos]). Con [fotos] (rutas absolutas) va como multipart.
+  Future<EventoDto> registrarEvento(
+    String guiaId,
+    Map<String, Object?> evento, {
+    List<String> fotos = const [],
+  }) async {
+    final Object cuerpo;
+    if (fotos.isEmpty) {
+      cuerpo = evento;
+    } else {
+      // Dio arma el Content-Type (con el boundary) para FormData.
+      // Partes armadas a mano: `FormData.fromMap` puede renombrar las listas
+      // a `archivos[]`.
+      cuerpo = FormData()
+        ..fields.add(MapEntry('evento', jsonEncode(evento)))
+        ..files.addAll([
+          for (final f in fotos)
+            MapEntry('archivos', await MultipartFile.fromFile(f)),
+        ]);
+    }
+    final respuesta = await dio.post<Map<String, dynamic>>(
+      '/guias/$guiaId/eventos',
+      data: cuerpo,
+    );
+    return EventoDto.fromJson(respuesta.data!);
   }
 }
 

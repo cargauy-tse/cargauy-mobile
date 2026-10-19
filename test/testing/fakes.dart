@@ -1,10 +1,14 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:carga_uy/data/services/local/app_database.dart';
 import 'package:carga_uy/data/services/secure/almacenamiento_seguro.dart';
 import 'package:carga_uy/data/services/secure/models/sesion_guardada.dart';
 import 'package:carga_uy/data/services/remote/navegador_auth.dart';
+import 'package:carga_uy/domain/models/enums_evento.dart';
+import 'package:carga_uy/domain/use_cases/elegir_fotos.dart';
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart' show Value;
 
 /// [AlmacenamientoSeguro] en memoria (sin canales de plataforma).
 class AlmacenamientoSeguroFalso implements AlmacenamientoSeguro {
@@ -169,3 +173,58 @@ Map<String, dynamic> vehiculoJson({
   'itv': null,
   'pnc': null,
 };
+
+Map<String, dynamic> eventoJson({
+  String id = 'ev1',
+  String guiaId = 'g1',
+  String tipo = 'CARGA',
+  String timestamp = '2026-10-16T15:00:00Z',
+  double? peso = 1200.5,
+  String? descripcion,
+  List<Map<String, dynamic>>? archivos,
+  bool? autogenerado,
+}) => {
+  'id': id,
+  'guiaId': guiaId,
+  'tipo': tipo,
+  'timestamp': timestamp,
+  'peso': peso,
+  'descripcion': descripcion,
+  'archivos': archivos,
+  'autogenerado': autogenerado,
+  'creado': timestamp,
+};
+
+/// Fila de la tabla de eventos, por defecto una carga pendiente.
+EventosCompanion filaEvento(
+  String id, {
+  String guiaId = 'g1',
+  TipoEvento tipo = TipoEvento.carga,
+  EstadoEnvioEvento estado = EstadoEnvioEvento.pendiente,
+  DateTime? timestamp,
+  int orden = 0,
+  String choferCi = '12345678',
+}) => EventosCompanion.insert(
+  id: id,
+  guiaId: guiaId,
+  tipo: tipo,
+  timestamp: timestamp ?? DateTime.utc(2026, 10, 16, 15),
+  peso: Value(tipo == TipoEvento.carga ? 1000.0 : null),
+  estadoEnvio: estado,
+  orden: orden,
+  choferCi: choferCi,
+);
+
+/// Devuelve [fotos] (hasta el máximo pedido) sin abrir la galería.
+class ElegirFotosFalso implements ElegirFotos {
+  ElegirFotosFalso(this.fotos);
+
+  List<String> fotos;
+  final pedidos = <int>[];
+
+  @override
+  Future<List<String>> call({required int maximo}) async {
+    pedidos.add(maximo);
+    return fotos.take(maximo).toList();
+  }
+}

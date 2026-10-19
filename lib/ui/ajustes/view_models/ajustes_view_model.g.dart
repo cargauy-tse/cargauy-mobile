@@ -47,7 +47,7 @@ final class AjustesViewModelProvider
   }
 }
 
-String _$ajustesViewModelHash() => r'74ceff4be7873480f3dd2877a1c61e500e30a2e1';
+String _$ajustesViewModelHash() => r'b546816dd1d8caeb1a8c48a00e3ea88bf078ae9e';
 
 /// `null` mientras no hay sesión (p. ej. justo después del logout, antes de
 /// que el router redirija).
@@ -69,3 +69,41 @@ abstract class _$AjustesViewModel extends $Notifier<AjustesState?> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// Versión de la app tal como figura en `pubspec.yaml` (sin el build number).
+
+@ProviderFor(versionApp)
+final versionAppProvider = VersionAppProvider._();
+
+/// Versión de la app tal como figura en `pubspec.yaml` (sin el build number).
+
+final class VersionAppProvider
+    extends $FunctionalProvider<AsyncValue<String>, String, FutureOr<String>>
+    with $FutureModifier<String>, $FutureProvider<String> {
+  /// Versión de la app tal como figura en `pubspec.yaml` (sin el build number).
+  VersionAppProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'versionAppProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$versionAppHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<String> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<String> create(Ref ref) {
+    return versionApp(ref);
+  }
+}
+
+String _$versionAppHash() => r'81c447200c6e313cff7c4d1305aa9d08f0fcad9b';

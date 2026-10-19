@@ -8,3 +8,7 @@ String formatearPeso(double kg) {
   final decimales = partes[1].replaceFirst(RegExp(r'0+$'), '');
   return decimales.isEmpty ? '$entera kg' : '$entera,$decimales kg';
 }
+
+/// `1200,5` o `1200.5` → `1200.5`. `null` si no es un número.
+double? parsearPeso(String texto) =>
+    double.tryParse(texto.trim().replaceAll(',', '.'));
