@@ -176,8 +176,8 @@ class _SinGuias extends StatelessWidget {
             const SizedBox(height: Dimens.paddingS),
             Text(
               filtrando
-                  ? 'No tenés guías de esta empresa'
-                  : 'No tenés guías asignadas',
+                  ? 'No tiene guías de esta empresa'
+                  : 'No tiene guías asignadas',
               textAlign: TextAlign.center,
               style: tema.textTheme.bodyLarge?.copyWith(color: color),
             ),

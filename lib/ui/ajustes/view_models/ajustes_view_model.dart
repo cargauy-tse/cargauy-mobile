@@ -1,7 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/repositories/repositorio_auth.dart';
+import '../../../data/repositories/repositorio_eventos.dart';
 
 part 'ajustes_view_model.freezed.dart';
 part 'ajustes_view_model.g.dart';
@@ -36,10 +38,19 @@ class AjustesViewModel extends _$AjustesViewModel {
     );
   }
 
+  /// Eventos que se perderían al cerrar sesión (pendientes o rechazados).
+  Future<int> contarEventosSinEnviar() =>
+      ref.read(repositorioEventosProvider).contarNoEnviados();
+
   /// Logout local; el router redirige al login.
   Future<void> cerrarSesion() =>
       ref.read(repositorioAuthProvider).cerrarSesion();
 }
+
+/// Versión de la app tal como figura en `pubspec.yaml` (sin el build number).
+@Riverpod(keepAlive: true)
+Future<String> versionApp(Ref ref) async =>
+    (await PackageInfo.fromPlatform()).version;
 
 /// `12345678` → `1.234.567-8`. Si no son solo dígitos se devuelve tal cual.
 @visibleForTesting

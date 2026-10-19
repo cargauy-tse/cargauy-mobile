@@ -50,6 +50,12 @@ class RepositorioGuias {
   Stream<Guia?> observarGuia(String id) =>
       _dao.observarGuia(id).map((fila) => fila?.aDominio());
 
+  /// La guía con el viaje en curso (también si el inicio no se envió);
+  /// `null` si no hay ninguna.
+  Stream<Guia?> observarGuiaEnCurso() => observarGuias().map(
+    (guias) => guias.where((g) => g.estado == EstadoGuia.enCurso).firstOrNull,
+  );
+
   Stream<Map<String, int>> observarCantidadPorEmpresa() =>
       _dao.observarCantidadPorEmpresa();
 
@@ -166,11 +172,23 @@ extension on FilaGuiaConEmpresa {
       latitud: guia.latitudDestino,
       longitud: guia.longitudDestino,
     ),
-    estado: guia.estado,
+    estado: estadoEfectivo(guia.estado, conInicio: conInicio, conFin: conFin),
     vehiculoId: guia.vehiculoId,
     choferId: guia.choferId,
     creado: guia.creado,
   );
+}
+
+/// El estado del servidor adelantado según los eventos locales: un viaje
+/// solo avanza, así que un inicio o fin sin enviar ya cuenta.
+EstadoGuia estadoEfectivo(
+  EstadoGuia servidor, {
+  required bool conInicio,
+  required bool conFin,
+}) {
+  if (servidor == EstadoGuia.finalizada || conFin) return EstadoGuia.finalizada;
+  if (servidor == EstadoGuia.enCurso || conInicio) return EstadoGuia.enCurso;
+  return servidor;
 }
 
 /// `YYYY-MM-DD` → medianoche local. `DateTime.parse` acepta más formatos, así

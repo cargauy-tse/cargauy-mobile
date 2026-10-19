@@ -41,26 +41,26 @@ class LoginViewModel extends _$LoginViewModel {
     return switch (error.tipo) {
       TipoErrorAutenticacion.cancelado => null,
       TipoErrorAutenticacion.rechazadoEnGubuy =>
-        'Cancelaste el ingreso con ID Uruguay.',
+        'Canceló el ingreso con ID Uruguay.',
       TipoErrorAutenticacion.fallido =>
-        'No se pudo completar el ingreso o tardó demasiado. Intentá de nuevo.',
+        'No se pudo completar el ingreso o tardó demasiado. Intente de nuevo.',
       TipoErrorAutenticacion.servicioNoDisponible =>
-        'Un servicio externo no está disponible. Intentá más tarde.',
+        'Un servicio externo no está disponible. Intente más tarde.',
       TipoErrorAutenticacion.sinRolChofer =>
-        'Tu cuenta no está habilitada como chofer.',
+        'Su cuenta no está habilitada como chofer.',
       TipoErrorAutenticacion.usuarioDadoDeBaja =>
-        'Tu cuenta está dada de baja.',
+        'Su cuenta está dada de baja.',
       TipoErrorAutenticacion.menorDeEdad =>
         'Solo pueden registrarse personas mayores de edad.',
       TipoErrorAutenticacion.datosNoDisponibles =>
-        'No se pudieron obtener tus datos de registro.',
+        'No se pudieron obtener sus datos de registro.',
       TipoErrorAutenticacion.ticketInvalido =>
-        'El ingreso expiró. Intentá de nuevo.',
-      TipoErrorAutenticacion.sinConexion => 'No hay conexión con el servidor. Revisá tu conexión e intentá de nuevo.',
+        'El ingreso expiró. Intente de nuevo.',
+      TipoErrorAutenticacion.sinConexion => 'No hay conexión con el servidor. Revise su conexión e intente de nuevo.',
       TipoErrorAutenticacion.desconocido => _mensajeGenerico,
     };
   }
 
   static const _mensajeGenerico =
-      'Ocurrió un error al ingresar. Intentá de nuevo.';
+      'Ocurrió un error al ingresar. Intente de nuevo.';
 }

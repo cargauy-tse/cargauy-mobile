@@ -1,6 +1,7 @@
 import 'package:carga_uy/data/repositories/repositorio_guias.dart';
 import 'package:carga_uy/data/services/local/app_database.dart';
 import 'package:carga_uy/data/services/remote/api_client.dart';
+import 'package:carga_uy/domain/models/enums_evento.dart';
 import 'package:carga_uy/domain/models/enums_guia.dart';
 import 'package:carga_uy/domain/models/error_sincronizacion.dart';
 import 'package:carga_uy/domain/models/guia.dart';
@@ -142,5 +143,44 @@ void main() {
     await Future.wait([repositorio.refrescar(), repositorio.refrescar()]);
 
     expect(http.requests, hasLength(1));
+  });
+
+  test('observarGuiaEnCurso cuenta el inicio y el fin sin enviar', () async {
+    crear((_) => (200, paginaJson([guiaJson(id: 'g1'), guiaJson(id: 'g2')])));
+    await repositorio.refrescar();
+    expect(await repositorio.observarGuiaEnCurso().first, isNull);
+
+    await db.eventosDao.insertar(
+      filaEvento('i', guiaId: 'g2', tipo: TipoEvento.inicio),
+      [],
+    );
+    expect((await repositorio.observarGuiaEnCurso().first)?.id, 'g2');
+
+    await db.eventosDao.insertar(
+      filaEvento('f', guiaId: 'g2', tipo: TipoEvento.fin),
+      [],
+    );
+    expect(await repositorio.observarGuiaEnCurso().first, isNull);
+  });
+
+  test('estadoEfectivo adelanta el estado con los eventos locales', () {
+    EstadoGuia efectivo(
+      EstadoGuia e, {
+      bool inicio = false,
+      bool fin = false,
+    }) => estadoEfectivo(e, conInicio: inicio, conFin: fin);
+
+    expect(efectivo(EstadoGuia.pendiente), EstadoGuia.pendiente);
+    expect(efectivo(EstadoGuia.pendiente, inicio: true), EstadoGuia.enCurso);
+    expect(efectivo(EstadoGuia.noRealizada, inicio: true), EstadoGuia.enCurso);
+    expect(
+      efectivo(EstadoGuia.enCurso, inicio: true, fin: true),
+      EstadoGuia.finalizada,
+    );
+    // El servidor nunca retrocede por un evento local.
+    expect(
+      efectivo(EstadoGuia.finalizada, inicio: true),
+      EstadoGuia.finalizada,
+    );
   });
 }

@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'package:carga_uy/data/repositories/repositorio_eventos.dart';
 import 'package:carga_uy/data/repositories/repositorio_guias.dart';
 import 'package:carga_uy/data/repositories/repositorio_vehiculos.dart';
+import 'package:carga_uy/data/services/local/almacen_fotos_eventos.dart';
 import 'package:carga_uy/data/services/local/app_database.dart';
 import 'package:carga_uy/data/services/remote/api_client.dart';
 import 'package:carga_uy/domain/models/error_sincronizacion.dart';
+import 'package:carga_uy/domain/models/enums_evento.dart';
 import 'package:carga_uy/ui/guias/view_models/detalle_guia_view_model.dart';
+import 'package:carga_uy/utils/reloj.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,10 +41,24 @@ void main() {
   setUp(() {
     respuesta = null;
     baseDeDatos = createTestDatabase();
+    final cliente = api();
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(baseDeDatos),
-        apiClientProvider.overrideWithValue(api()),
+        apiClientProvider.overrideWithValue(cliente),
+        relojProvider.overrideWithValue(() => DateTime(2026, 10, 20, 9)),
+        // Con sesión y sin enviar.
+        repositorioEventosProvider.overrideWithValue(
+          RepositorioEventos(
+            dao: baseDeDatos.eventosDao,
+            api: cliente,
+            fotos: AlmacenFotosEventos(
+              directorioBase: () => throw UnimplementedError(),
+            ),
+            ciActual: () => '12345678',
+            alRegistrar: () {},
+          ),
+        ),
       ],
     );
   });
@@ -147,5 +165,68 @@ void main() {
     final state = container.read(provider);
     expect(state.guiaLeida, isTrue);
     expect(state.guia, isNull);
+  });
+
+  group('impedimentoInicio', () {
+    /// Guarda g1 (pendiente, con [fecha]) junto con [otras]. Hoy es el
+    /// 20/10/2026.
+    Future<void> guardar({
+      String fecha = '2026-10-20',
+      List<Map<String, dynamic>> otras = const [],
+    }) async {
+      responder = (r) => r.ruta.contains('/guias/mias')
+          ? (200, paginaJson([guiaJson(id: 'g1', fecha: fecha), ...otras]))
+          : sinRed(r);
+      await container.read(repositorioGuiasProvider).refrescar();
+      abrir();
+      await pumpEventQueue();
+    }
+
+    ImpedimentoInicio? impedimento() =>
+        container.read(provider.notifier).impedimentoInicio;
+
+    test('se puede iniciar el día de salida o después', () async {
+      await guardar();
+      expect(impedimento(), isNull);
+    });
+
+    test('con la fecha pasada se puede iniciar', () async {
+      await guardar(fecha: '2026-10-15');
+      expect(impedimento(), isNull);
+    });
+
+    test('con la fecha futura no se puede iniciar', () async {
+      await guardar(fecha: '2026-10-21');
+      expect(impedimento(), ImpedimentoInicio.fechaFutura);
+    });
+
+    test('con otra guía en curso no se puede iniciar', () async {
+      await guardar(
+        otras: [guiaJson(id: 'g2', estado: 'EN_CURSO')],
+      );
+      expect(impedimento(), ImpedimentoInicio.otraGuiaEnCurso);
+    });
+
+    test('iniciar con un impedimento no registra nada', () async {
+      await guardar(
+        otras: [guiaJson(id: 'g2', estado: 'EN_CURSO')],
+      );
+
+      expect(await container.read(provider.notifier).iniciarViaje(), isFalse);
+      await pumpEventQueue();
+
+      expect(container.read(provider).eventos, isEmpty);
+    });
+
+    test('después de iniciar, la propia guía no se impide', () async {
+      await guardar();
+
+      expect(await container.read(provider.notifier).iniciarViaje(), isTrue);
+      await pumpEventQueue();
+
+      expect(container.read(provider).guiaEnCursoId, 'g1');
+      expect(impedimento(), isNull);
+      expect(container.read(provider).eventos.single.tipo, TipoEvento.inicio);
+    });
   });
 }

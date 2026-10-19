@@ -7,4 +7,11 @@ void main() {
     expect(formatearPeso(1200), '1.200 kg');
     expect(formatearPeso(0.125), '0,125 kg');
   });
+
+  test('parsearPeso acepta coma o punto', () {
+    expect(parsearPeso('1200,5'), 1200.5);
+    expect(parsearPeso(' 1200.5 '), 1200.5);
+    expect(parsearPeso(''), isNull);
+    expect(parsearPeso(','), isNull);
+  });
 }

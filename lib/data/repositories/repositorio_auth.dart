@@ -179,8 +179,9 @@ class RepositorioAuth {
 
     try {
       // Puede haber datos de otro usuario si su sesión venció sin logout
-      // (inicializar la descarta sin emitir).
-      await _baseDeDatos.borrarTodo();
+      // (inicializar la descarta sin emitir). Los eventos sin enviar del
+      // mismo chofer se conservan para enviarlos con la sesión nueva.
+      await _baseDeDatos.borrarTodo(conservarEventosDe: dto.ci);
       await _establecer(_aGuardada(dto, token));
     } on Exception catch (e, st) {
       _log.severe('No se pudo guardar la sesión', e, st);
@@ -193,8 +194,13 @@ class RepositorioAuth {
 
   /// Logout local: borra el token guardado y los datos locales. No llama a
   /// `/auth/logout`.
-  Future<void> cerrarSesion() async {
-    if (_sesion == null) return;
+  ///
+  /// [forzado] es cuando el backend rechaza el token (vencido o revocado):
+  /// el chofer no eligió salir, así que se conservan sus eventos sin enviar
+  /// hasta que vuelva a iniciar sesión.
+  Future<void> cerrarSesion({bool forzado = false}) async {
+    final ci = _sesion?.ci;
+    if (ci == null) return;
     _sesion = null;
     _cambios.add(false);
     try {
@@ -202,9 +208,8 @@ class RepositorioAuth {
     } on Exception catch (e, st) {
       _log.severe('No se pudo borrar la sesión guardada', e, st);
     }
-    // TODO(sincronizacion): avisar antes si hay eventos sin sincronizar.
     try {
-      await _baseDeDatos.borrarTodo();
+      await _baseDeDatos.borrarTodo(conservarEventosDe: forzado ? ci : null);
     } on Exception catch (e, st) {
       _log.severe('No se pudieron borrar los datos locales', e, st);
     }

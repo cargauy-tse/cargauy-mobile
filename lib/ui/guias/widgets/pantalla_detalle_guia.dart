@@ -13,6 +13,7 @@ import '../view_models/detalle_guia_view_model.dart';
 import 'etiqueta_estado_guia.dart';
 import 'hoja_registrar_evento.dart';
 import 'numero_guia.dart';
+import 'tarjeta_eventos.dart';
 
 class PantallaDetalleGuia extends ConsumerWidget {
   const PantallaDetalleGuia({super.key, required this.guiaId});
@@ -47,6 +48,55 @@ class PantallaDetalleGuia extends ConsumerWidget {
       }
     }
 
+    Future<void> iniciar() async {
+      if (!await _confirmar(
+        context,
+        titulo: '¿Iniciar viaje?',
+        accion: 'Iniciar',
+        icono: Icons.play_circle_outline,
+      )) {
+        return;
+      }
+      if (!context.mounted) return;
+      final mensajes = ScaffoldMessenger.of(context);
+      final iniciado = await viewModel.iniciarViaje();
+      mensajes.showSnackBar(
+        SnackBar(
+          content: Text(
+            iniciado ? 'Viaje iniciado' : 'No se pudo registrar el inicio',
+          ),
+        ),
+      );
+    }
+
+    Future<void> finalizar() async {
+      if (!await _confirmar(
+        context,
+        titulo: '¿Finalizar viaje?',
+        mensaje: 'Después no podrá registrar más eventos.',
+        accion: 'Finalizar',
+        icono: Icons.outlined_flag,
+      )) {
+        return;
+      }
+      if (!context.mounted) return;
+      final mensajes = ScaffoldMessenger.of(context);
+      final navegador = Navigator.of(context);
+      final finalizado = await viewModel.finalizarViaje();
+      // Una guía finalizada deja de estar entre las vigentes: se vuelve al
+      // listado.
+      if (finalizado) await navegador.maybePop();
+      mensajes.showSnackBar(
+        SnackBar(
+          content: Text(
+            finalizado ? 'Viaje finalizado' : 'No se pudo registrar el fin',
+          ),
+        ),
+      );
+    }
+
+    final impedimento = viewModel.impedimentoInicio;
+
     return Scaffold(
       appBar: appBar,
       body: ListView(
@@ -69,23 +119,110 @@ class PantallaDetalleGuia extends ConsumerWidget {
                   vehiculo: state.vehiculo,
                   alReintentar: viewModel.refrescarVehiculo,
                 ),
+                const SizedBox(height: Dimens.paddingL),
+                const TituloSeccion('Eventos'),
+                TarjetaEventos(
+                  eventos: state.eventos,
+                  alDescartar: viewModel.descartarEvento,
+                ),
               ],
             ),
           ),
         ],
       ),
-      // Solo durante el viaje se registran eventos.
-      bottomNavigationBar: guia.estado == EstadoGuia.enCurso
-          ? _AccionesViaje(
-              alRegistrarEvento: () =>
-                  mostrarHojaRegistrarEvento(context, guia),
-              // TODO(eventos): registrar el fin del viaje.
-              alFinalizar: () {},
-            )
-          : null,
+      // Los eventos se registran solo durante el viaje.
+      bottomNavigationBar: switch (guia.estado) {
+        EstadoGuia.pendiente || EstadoGuia.noRealizada => _BarraAcciones(
+          children: [
+            if (impedimento != null) ...[
+              Text(
+                _textoImpedimento(impedimento),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: Dimens.paddingS),
+            ],
+            FilledButton.icon(
+              // Deshabilitado (en gris) si no se puede iniciar.
+              onPressed: impedimento == null ? iniciar : null,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(Dimens.alturaBoton),
+              ),
+              icon: const Icon(Icons.play_arrow),
+              label: const Text('Iniciar viaje'),
+            ),
+          ],
+        ),
+        EstadoGuia.enCurso => _BarraAcciones(
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => mostrarHojaRegistrarEvento(context, guia),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(Dimens.alturaBoton),
+              ),
+              icon: const Icon(Icons.add_box_outlined),
+              label: const Text('Registrar evento'),
+            ),
+            const SizedBox(height: Dimens.paddingS),
+            FilledButton.icon(
+              onPressed: finalizar,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(Dimens.alturaBoton),
+              ),
+              icon: const Icon(Icons.outlined_flag),
+              label: const Text('Finalizar viaje'),
+            ),
+          ],
+        ),
+        EstadoGuia.incompleta || EstadoGuia.finalizada => null,
+      },
     );
   }
+
+  Future<bool> _confirmar(
+    BuildContext context, {
+    required String titulo,
+    String? mensaje,
+    required String accion,
+    required IconData icono,
+  }) async {
+    final tema = Theme.of(context);
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        // Blanco (surface) en vez del surfaceContainerHigh de Material 3.
+        backgroundColor: tema.colorScheme.surface,
+        icon: Icon(icono, color: tema.colorScheme.primary),
+        title: Text(titulo),
+        content: mensaje == null
+            ? null
+            : Text(mensaje, textAlign: TextAlign.center),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(accion),
+          ),
+        ],
+      ),
+    );
+    return confirmado ?? false;
+  }
 }
+
+String _textoImpedimento(ImpedimentoInicio impedimento) =>
+    switch (impedimento) {
+      ImpedimentoInicio.otraGuiaEnCurso =>
+        'Tiene otro viaje en curso. Finalícelo para iniciar este.',
+      ImpedimentoInicio.fechaFutura =>
+        'Podrá iniciar este viaje a partir del día de salida.',
+    };
 
 /// Número, estado y emisión de la guía, sobre el color del AppBar.
 class _Encabezado extends StatelessWidget {
@@ -457,19 +594,15 @@ class _FilaDato extends StatelessWidget {
   }
 }
 
-class _AccionesViaje extends StatelessWidget {
-  const _AccionesViaje({
-    required this.alRegistrarEvento,
-    required this.alFinalizar,
-  });
+/// Botones al pie, a todo el ancho, sobre la barra con sombra.
+class _BarraAcciones extends StatelessWidget {
+  const _BarraAcciones({required this.children});
 
-  final VoidCallback alRegistrarEvento;
-  final VoidCallback alFinalizar;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
-    const tamanio = Size.fromHeight(Dimens.alturaBoton);
     return DecoratedBox(
       // Sombra hacia arriba, como la barra de navegación principal.
       decoration: BoxDecoration(
@@ -489,21 +622,7 @@ class _AccionesViaje extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OutlinedButton.icon(
-                onPressed: alRegistrarEvento,
-                style: OutlinedButton.styleFrom(minimumSize: tamanio),
-                icon: const Icon(Icons.add_box_outlined),
-                label: const Text('Registrar evento'),
-              ),
-              const SizedBox(height: Dimens.paddingS),
-              FilledButton.icon(
-                onPressed: alFinalizar,
-                style: FilledButton.styleFrom(minimumSize: tamanio),
-                icon: const Icon(Icons.outlined_flag),
-                label: const Text('Finalizar viaje'),
-              ),
-            ],
+            children: children,
           ),
         ),
       ),

@@ -32,7 +32,7 @@ class LoginScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: Dimens.paddingS),
                 Text(
-                  'Ingresá con tu cuenta de ID Uruguay para comenzar.',
+                  'Ingrese con su cuenta de ID Uruguay para comenzar.',
                   textAlign: TextAlign.center,
                   style: tema.textTheme.bodyMedium,
                 ),

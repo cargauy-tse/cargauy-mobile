@@ -47,7 +47,7 @@ final class LoginViewModelProvider
   }
 }
 
-String _$loginViewModelHash() => r'5f0c01b6c7cd8908fcbcfea4c6d31b96a817bb2d';
+String _$loginViewModelHash() => r'a7565f6c66e2159ba54d8205a1eaa5ca40550fdd';
 
 /// ViewModel del login con ID Uruguay (gub.uy). Al iniciar sesión con éxito
 /// no hace nada más: el router redirige al home.

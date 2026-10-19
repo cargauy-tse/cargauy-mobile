@@ -8,18 +8,18 @@ part of 'detalle_guia_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Una guía con su vehículo. Ambos se leen de la base local; el vehículo se
-/// refresca al abrir la pantalla.
+/// Una guía con su vehículo y sus eventos. Se leen de la base local; el
+/// vehículo y los eventos se refrescan al abrir la pantalla.
 
 @ProviderFor(DetalleGuiaViewModel)
 final detalleGuiaViewModelProvider = DetalleGuiaViewModelFamily._();
 
-/// Una guía con su vehículo. Ambos se leen de la base local; el vehículo se
-/// refresca al abrir la pantalla.
+/// Una guía con su vehículo y sus eventos. Se leen de la base local; el
+/// vehículo y los eventos se refrescan al abrir la pantalla.
 final class DetalleGuiaViewModelProvider
     extends $NotifierProvider<DetalleGuiaViewModel, DetalleGuiaState> {
-  /// Una guía con su vehículo. Ambos se leen de la base local; el vehículo se
-  /// refresca al abrir la pantalla.
+  /// Una guía con su vehículo y sus eventos. Se leen de la base local; el
+  /// vehículo y los eventos se refrescan al abrir la pantalla.
   DetalleGuiaViewModelProvider._({
     required DetalleGuiaViewModelFamily super.from,
     required String super.argument,
@@ -65,10 +65,10 @@ final class DetalleGuiaViewModelProvider
 }
 
 String _$detalleGuiaViewModelHash() =>
-    r'fb76dc3b525e6ea14eb183a365788c4ae72142bd';
+    r'fd363295044e3d0e46c6c87af6eca555caaba48a';
 
-/// Una guía con su vehículo. Ambos se leen de la base local; el vehículo se
-/// refresca al abrir la pantalla.
+/// Una guía con su vehículo y sus eventos. Se leen de la base local; el
+/// vehículo y los eventos se refrescan al abrir la pantalla.
 
 final class DetalleGuiaViewModelFamily extends $Family
     with
@@ -88,8 +88,8 @@ final class DetalleGuiaViewModelFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Una guía con su vehículo. Ambos se leen de la base local; el vehículo se
-  /// refresca al abrir la pantalla.
+  /// Una guía con su vehículo y sus eventos. Se leen de la base local; el
+  /// vehículo y los eventos se refrescan al abrir la pantalla.
 
   DetalleGuiaViewModelProvider call(String guiaId) =>
       DetalleGuiaViewModelProvider._(argument: guiaId, from: this);
@@ -98,8 +98,8 @@ final class DetalleGuiaViewModelFamily extends $Family
   String toString() => r'detalleGuiaViewModelProvider';
 }
 
-/// Una guía con su vehículo. Ambos se leen de la base local; el vehículo se
-/// refresca al abrir la pantalla.
+/// Una guía con su vehículo y sus eventos. Se leen de la base local; el
+/// vehículo y los eventos se refrescan al abrir la pantalla.
 
 abstract class _$DetalleGuiaViewModel extends $Notifier<DetalleGuiaState> {
   late final _$args = ref.$arg as String;

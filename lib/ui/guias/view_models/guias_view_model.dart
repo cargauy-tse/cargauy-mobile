@@ -150,7 +150,7 @@ String mensajeError(ErrorSincronizacion error) => switch (error.tipo) {
   TipoErrorSincronizacion.sinConexion =>
     'Sin conexión. No se pudieron actualizar las guías.',
   TipoErrorSincronizacion.servidor =>
-    'El servidor no está disponible. Intentá más tarde.',
+    'El servidor no está disponible. Intente más tarde.',
   TipoErrorSincronizacion.desconocido =>
-    'No se pudieron actualizar las guías. Intentá de nuevo.',
+    'No se pudieron actualizar las guías. Intente de nuevo.',
 };

@@ -29,5 +29,6 @@ MVVM following the Flutter app-architecture case study (layer-first: `lib/data`,
 ## Conventions
 
 - **Everything in Spanish**: UI strings, identifiers (classes, methods, variables, files) and comments. Some initial scaffolding is still in English; new code is Spanish.
+- User-facing copy addresses the user formally (*usted*: "Ingrese", "Intente de nuevo", "su cuenta"), never voseo or tuteo ("Ingresá", "tu cuenta").
 - Conventional Commits (`feat:`, `fix:`, `chore:`, …).
 - Work on feature branches, merged into `develop` via GitLab merge requests (remote: `gitlab.fing.edu.uy`).
