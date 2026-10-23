@@ -12,8 +12,8 @@ AbrirRutaEnMapas abrirRutaEnMapas(Ref ref) => AbrirRutaEnMapas();
 
 typedef AbridorUrl = Future<bool> Function(Uri url, {LaunchMode mode});
 
-/// Abre la app de mapas del teléfono con indicaciones para llegar en auto a
-/// un destino, desde la ubicación actual.
+/// Abre la app de mapas del teléfono con indicaciones para ir en auto de un
+/// origen a un destino.
 class AbrirRutaEnMapas {
   AbrirRutaEnMapas({this._plataforma, AbridorUrl? abrirUrl})
     : _abrirUrl = abrirUrl ?? launchUrl;
@@ -23,10 +23,13 @@ class AbrirRutaEnMapas {
   final AbridorUrl _abrirUrl;
 
   /// `false` si no hay ninguna app que pueda abrir la ruta.
-  Future<bool> call(Coordenada destino) async {
+  Future<bool> call({
+    required Coordenada origen,
+    required Coordenada destino,
+  }) async {
     try {
       return await _abrirUrl(
-        urlRuta(destino),
+        urlRuta(origen: origen, destino: destino),
         mode: LaunchMode.externalApplication,
       );
     } on PlatformException {
@@ -37,17 +40,18 @@ class AbrirRutaEnMapas {
   /// En iOS Apple Maps, la app por defecto. En el resto el link universal de
   /// Google Maps, que abre la app de mapas que lo atienda (o el navegador).
   @visibleForTesting
-  Uri urlRuta(Coordenada destino) {
-    final punto = '${destino.latitud},${destino.longitud}';
+  Uri urlRuta({required Coordenada origen, required Coordenada destino}) {
+    String punto(Coordenada c) => '${c.latitud},${c.longitud}';
     return switch (_plataforma ?? defaultTargetPlatform) {
       TargetPlatform.iOS || TargetPlatform.macOS => Uri.https(
         'maps.apple.com',
         '/',
-        {'daddr': punto, 'dirflg': 'd'},
+        {'saddr': punto(origen), 'daddr': punto(destino), 'dirflg': 'd'},
       ),
       _ => Uri.https('www.google.com', '/maps/dir/', {
         'api': '1',
-        'destination': punto,
+        'origin': punto(origen),
+        'destination': punto(destino),
         'travelmode': 'driving',
       }),
     };

@@ -171,7 +171,10 @@ class DetalleGuiaViewModel extends _$DetalleGuiaViewModel {
   Future<bool> abrirRutaEnMapas() async {
     final guia = state.guia;
     if (guia == null) return false;
-    return ref.read(abrirRutaEnMapasProvider)(guia.ubicacionDestino);
+    return ref.read(abrirRutaEnMapasProvider)(
+      origen: guia.ubicacionOrigen,
+      destino: guia.ubicacionDestino,
+    );
   }
 
   void _alCambiarGuia(Guia? guia) {
