@@ -5,13 +5,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/repositories/repositorio_eventos.dart';
 import '../../../data/repositories/repositorio_guias.dart';
+import '../../../data/repositories/repositorio_rutas.dart';
 import '../../../data/repositories/repositorio_vehiculos.dart';
 import '../../../domain/models/enums_evento.dart';
 import '../../../domain/models/error_sincronizacion.dart';
 import '../../../domain/models/evento_viaje.dart';
 import '../../../domain/models/guia.dart';
+import '../../../domain/models/ruta_guia.dart';
 import '../../../domain/models/vehiculo.dart';
-import '../../../domain/use_cases/abrir_ruta_en_mapas.dart';
 import '../../../utils/reloj.dart';
 import '../../../utils/result.dart';
 
@@ -61,6 +62,7 @@ abstract class DetalleGuiaState with _$DetalleGuiaState {
 
     /// Id de la guía con el viaje en curso, sea esta u otra.
     String? guiaEnCursoId,
+    @Default(EstadoRuta.noCacheada()) EstadoRuta ruta,
   }) = _DetalleGuiaState;
 
   const DetalleGuiaState._();
@@ -97,10 +99,17 @@ class DetalleGuiaViewModel extends _$DetalleGuiaViewModel {
         .listen((e) => state = state.copyWith(eventos: e));
     // Sin conexión se ven los guardados.
     unawaited(repositorioEventos.refrescar(guiaId));
+    final repositorioRutas = ref.watch(repositorioRutasProvider);
+    final ruta = repositorioRutas
+        .observarRuta(guiaId)
+        .listen((r) => state = state.copyWith(ruta: r));
+    // Por si el encargado modificó la guía desde que se guardó.
+    unawaited(repositorioRutas.refrescar(guiaId));
     ref.onDispose(() {
       guia.cancel();
       enCurso.cancel();
       eventos.cancel();
+      ruta.cancel();
       _vehiculo?.cancel();
     });
     return const DetalleGuiaState();
@@ -164,16 +173,6 @@ class DetalleGuiaViewModel extends _$DetalleGuiaViewModel {
         ),
         Ok() => null,
       },
-    );
-  }
-
-  /// `false` si no hay app de mapas que pueda abrir la ruta.
-  Future<bool> abrirRutaEnMapas() async {
-    final guia = state.guia;
-    if (guia == null) return false;
-    return ref.read(abrirRutaEnMapasProvider)(
-      origen: guia.ubicacionOrigen,
-      destino: guia.ubicacionDestino,
     );
   }
 

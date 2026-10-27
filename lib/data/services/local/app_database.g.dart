@@ -2974,6 +2974,342 @@ class FotosEventoCompanion extends UpdateCompanion<FilaFotoEvento> {
   }
 }
 
+class $RutasGuiaTable extends RutasGuia
+    with TableInfo<$RutasGuiaTable, FilaRutaGuia> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RutasGuiaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _guiaIdMeta = const VerificationMeta('guiaId');
+  @override
+  late final GeneratedColumn<String> guiaId = GeneratedColumn<String>(
+    'guia_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _polilineaMeta = const VerificationMeta(
+    'polilinea',
+  );
+  @override
+  late final GeneratedColumn<String> polilinea = GeneratedColumn<String>(
+    'polilinea',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _distanciaKmMeta = const VerificationMeta(
+    'distanciaKm',
+  );
+  @override
+  late final GeneratedColumn<double> distanciaKm = GeneratedColumn<double>(
+    'distancia_km',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _duracionSegundosMeta = const VerificationMeta(
+    'duracionSegundos',
+  );
+  @override
+  late final GeneratedColumn<int> duracionSegundos = GeneratedColumn<int>(
+    'duracion_segundos',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    guiaId,
+    polilinea,
+    distanciaKm,
+    duracionSegundos,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'rutas_guia';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FilaRutaGuia> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('guia_id')) {
+      context.handle(
+        _guiaIdMeta,
+        guiaId.isAcceptableOrUnknown(data['guia_id']!, _guiaIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_guiaIdMeta);
+    }
+    if (data.containsKey('polilinea')) {
+      context.handle(
+        _polilineaMeta,
+        polilinea.isAcceptableOrUnknown(data['polilinea']!, _polilineaMeta),
+      );
+    }
+    if (data.containsKey('distancia_km')) {
+      context.handle(
+        _distanciaKmMeta,
+        distanciaKm.isAcceptableOrUnknown(
+          data['distancia_km']!,
+          _distanciaKmMeta,
+        ),
+      );
+    }
+    if (data.containsKey('duracion_segundos')) {
+      context.handle(
+        _duracionSegundosMeta,
+        duracionSegundos.isAcceptableOrUnknown(
+          data['duracion_segundos']!,
+          _duracionSegundosMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {guiaId};
+  @override
+  FilaRutaGuia map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilaRutaGuia(
+      guiaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}guia_id'],
+      )!,
+      polilinea: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}polilinea'],
+      ),
+      distanciaKm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}distancia_km'],
+      ),
+      duracionSegundos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duracion_segundos'],
+      ),
+    );
+  }
+
+  @override
+  $RutasGuiaTable createAlias(String alias) {
+    return $RutasGuiaTable(attachedDatabase, alias);
+  }
+}
+
+class FilaRutaGuia extends DataClass implements Insertable<FilaRutaGuia> {
+  final String guiaId;
+
+  /// *Encoded Polyline* de Google, tal como llega: se decodifica al leerla.
+  final String? polilinea;
+  final double? distanciaKm;
+  final int? duracionSegundos;
+  const FilaRutaGuia({
+    required this.guiaId,
+    this.polilinea,
+    this.distanciaKm,
+    this.duracionSegundos,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['guia_id'] = Variable<String>(guiaId);
+    if (!nullToAbsent || polilinea != null) {
+      map['polilinea'] = Variable<String>(polilinea);
+    }
+    if (!nullToAbsent || distanciaKm != null) {
+      map['distancia_km'] = Variable<double>(distanciaKm);
+    }
+    if (!nullToAbsent || duracionSegundos != null) {
+      map['duracion_segundos'] = Variable<int>(duracionSegundos);
+    }
+    return map;
+  }
+
+  RutasGuiaCompanion toCompanion(bool nullToAbsent) {
+    return RutasGuiaCompanion(
+      guiaId: Value(guiaId),
+      polilinea: polilinea == null && nullToAbsent
+          ? const Value.absent()
+          : Value(polilinea),
+      distanciaKm: distanciaKm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(distanciaKm),
+      duracionSegundos: duracionSegundos == null && nullToAbsent
+          ? const Value.absent()
+          : Value(duracionSegundos),
+    );
+  }
+
+  factory FilaRutaGuia.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilaRutaGuia(
+      guiaId: serializer.fromJson<String>(json['guiaId']),
+      polilinea: serializer.fromJson<String?>(json['polilinea']),
+      distanciaKm: serializer.fromJson<double?>(json['distanciaKm']),
+      duracionSegundos: serializer.fromJson<int?>(json['duracionSegundos']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'guiaId': serializer.toJson<String>(guiaId),
+      'polilinea': serializer.toJson<String?>(polilinea),
+      'distanciaKm': serializer.toJson<double?>(distanciaKm),
+      'duracionSegundos': serializer.toJson<int?>(duracionSegundos),
+    };
+  }
+
+  FilaRutaGuia copyWith({
+    String? guiaId,
+    Value<String?> polilinea = const Value.absent(),
+    Value<double?> distanciaKm = const Value.absent(),
+    Value<int?> duracionSegundos = const Value.absent(),
+  }) => FilaRutaGuia(
+    guiaId: guiaId ?? this.guiaId,
+    polilinea: polilinea.present ? polilinea.value : this.polilinea,
+    distanciaKm: distanciaKm.present ? distanciaKm.value : this.distanciaKm,
+    duracionSegundos: duracionSegundos.present
+        ? duracionSegundos.value
+        : this.duracionSegundos,
+  );
+  FilaRutaGuia copyWithCompanion(RutasGuiaCompanion data) {
+    return FilaRutaGuia(
+      guiaId: data.guiaId.present ? data.guiaId.value : this.guiaId,
+      polilinea: data.polilinea.present ? data.polilinea.value : this.polilinea,
+      distanciaKm: data.distanciaKm.present
+          ? data.distanciaKm.value
+          : this.distanciaKm,
+      duracionSegundos: data.duracionSegundos.present
+          ? data.duracionSegundos.value
+          : this.duracionSegundos,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilaRutaGuia(')
+          ..write('guiaId: $guiaId, ')
+          ..write('polilinea: $polilinea, ')
+          ..write('distanciaKm: $distanciaKm, ')
+          ..write('duracionSegundos: $duracionSegundos')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(guiaId, polilinea, distanciaKm, duracionSegundos);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilaRutaGuia &&
+          other.guiaId == this.guiaId &&
+          other.polilinea == this.polilinea &&
+          other.distanciaKm == this.distanciaKm &&
+          other.duracionSegundos == this.duracionSegundos);
+}
+
+class RutasGuiaCompanion extends UpdateCompanion<FilaRutaGuia> {
+  final Value<String> guiaId;
+  final Value<String?> polilinea;
+  final Value<double?> distanciaKm;
+  final Value<int?> duracionSegundos;
+  final Value<int> rowid;
+  const RutasGuiaCompanion({
+    this.guiaId = const Value.absent(),
+    this.polilinea = const Value.absent(),
+    this.distanciaKm = const Value.absent(),
+    this.duracionSegundos = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RutasGuiaCompanion.insert({
+    required String guiaId,
+    this.polilinea = const Value.absent(),
+    this.distanciaKm = const Value.absent(),
+    this.duracionSegundos = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : guiaId = Value(guiaId);
+  static Insertable<FilaRutaGuia> custom({
+    Expression<String>? guiaId,
+    Expression<String>? polilinea,
+    Expression<double>? distanciaKm,
+    Expression<int>? duracionSegundos,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (guiaId != null) 'guia_id': guiaId,
+      if (polilinea != null) 'polilinea': polilinea,
+      if (distanciaKm != null) 'distancia_km': distanciaKm,
+      if (duracionSegundos != null) 'duracion_segundos': duracionSegundos,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RutasGuiaCompanion copyWith({
+    Value<String>? guiaId,
+    Value<String?>? polilinea,
+    Value<double?>? distanciaKm,
+    Value<int?>? duracionSegundos,
+    Value<int>? rowid,
+  }) {
+    return RutasGuiaCompanion(
+      guiaId: guiaId ?? this.guiaId,
+      polilinea: polilinea ?? this.polilinea,
+      distanciaKm: distanciaKm ?? this.distanciaKm,
+      duracionSegundos: duracionSegundos ?? this.duracionSegundos,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (guiaId.present) {
+      map['guia_id'] = Variable<String>(guiaId.value);
+    }
+    if (polilinea.present) {
+      map['polilinea'] = Variable<String>(polilinea.value);
+    }
+    if (distanciaKm.present) {
+      map['distancia_km'] = Variable<double>(distanciaKm.value);
+    }
+    if (duracionSegundos.present) {
+      map['duracion_segundos'] = Variable<int>(duracionSegundos.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RutasGuiaCompanion(')
+          ..write('guiaId: $guiaId, ')
+          ..write('polilinea: $polilinea, ')
+          ..write('distanciaKm: $distanciaKm, ')
+          ..write('duracionSegundos: $duracionSegundos, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2985,10 +3321,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $VehiculosTable vehiculos = $VehiculosTable(this);
   late final $EventosTable eventos = $EventosTable(this);
   late final $FotosEventoTable fotosEvento = $FotosEventoTable(this);
+  late final $RutasGuiaTable rutasGuia = $RutasGuiaTable(this);
   late final GuiasDao guiasDao = GuiasDao(this as AppDatabase);
   late final EmpresasDao empresasDao = EmpresasDao(this as AppDatabase);
   late final VehiculosDao vehiculosDao = VehiculosDao(this as AppDatabase);
   late final EventosDao eventosDao = EventosDao(this as AppDatabase);
+  late final RutasGuiaDao rutasGuiaDao = RutasGuiaDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3000,6 +3338,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     vehiculos,
     eventos,
     fotosEvento,
+    rutasGuia,
   ];
 }
 
@@ -4563,6 +4902,198 @@ typedef $$FotosEventoTableProcessedTableManager =
       FilaFotoEvento,
       PrefetchHooks Function()
     >;
+typedef $$RutasGuiaTableCreateCompanionBuilder = RutasGuiaCompanion Function({
+  required String guiaId,
+  Value<String?> polilinea,
+  Value<double?> distanciaKm,
+  Value<int?> duracionSegundos,
+  Value<int> rowid,
+});
+typedef $$RutasGuiaTableUpdateCompanionBuilder = RutasGuiaCompanion Function({
+  Value<String> guiaId,
+  Value<String?> polilinea,
+  Value<double?> distanciaKm,
+  Value<int?> duracionSegundos,
+  Value<int> rowid,
+});
+
+class $$RutasGuiaTableFilterComposer
+    extends Composer<_$AppDatabase, $RutasGuiaTable> {
+  $$RutasGuiaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get guiaId => $composableBuilder(
+    column: $table.guiaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get polilinea => $composableBuilder(
+    column: $table.polilinea,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get distanciaKm => $composableBuilder(
+    column: $table.distanciaKm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get duracionSegundos => $composableBuilder(
+    column: $table.duracionSegundos,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RutasGuiaTableOrderingComposer
+    extends Composer<_$AppDatabase, $RutasGuiaTable> {
+  $$RutasGuiaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get guiaId => $composableBuilder(
+    column: $table.guiaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get polilinea => $composableBuilder(
+    column: $table.polilinea,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get distanciaKm => $composableBuilder(
+    column: $table.distanciaKm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get duracionSegundos => $composableBuilder(
+    column: $table.duracionSegundos,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RutasGuiaTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RutasGuiaTable> {
+  $$RutasGuiaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get guiaId =>
+      $composableBuilder(column: $table.guiaId, builder: (column) => column);
+
+  GeneratedColumn<String> get polilinea =>
+      $composableBuilder(column: $table.polilinea, builder: (column) => column);
+
+  GeneratedColumn<double> get distanciaKm => $composableBuilder(
+    column: $table.distanciaKm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get duracionSegundos => $composableBuilder(
+    column: $table.duracionSegundos,
+    builder: (column) => column,
+  );
+}
+
+class $$RutasGuiaTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RutasGuiaTable,
+          FilaRutaGuia,
+          $$RutasGuiaTableFilterComposer,
+          $$RutasGuiaTableOrderingComposer,
+          $$RutasGuiaTableAnnotationComposer,
+          $$RutasGuiaTableCreateCompanionBuilder,
+          $$RutasGuiaTableUpdateCompanionBuilder,
+          (
+            FilaRutaGuia,
+            BaseReferences<_$AppDatabase, $RutasGuiaTable, FilaRutaGuia>,
+          ),
+          FilaRutaGuia,
+          PrefetchHooks Function()
+        > {
+  $$RutasGuiaTableTableManager(_$AppDatabase db, $RutasGuiaTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RutasGuiaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RutasGuiaTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RutasGuiaTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> guiaId = const Value.absent(),
+                Value<String?> polilinea = const Value.absent(),
+                Value<double?> distanciaKm = const Value.absent(),
+                Value<int?> duracionSegundos = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RutasGuiaCompanion(
+                guiaId: guiaId,
+                polilinea: polilinea,
+                distanciaKm: distanciaKm,
+                duracionSegundos: duracionSegundos,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String guiaId,
+                Value<String?> polilinea = const Value.absent(),
+                Value<double?> distanciaKm = const Value.absent(),
+                Value<int?> duracionSegundos = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RutasGuiaCompanion.insert(
+                guiaId: guiaId,
+                polilinea: polilinea,
+                distanciaKm: distanciaKm,
+                duracionSegundos: duracionSegundos,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RutasGuiaTable, FilaRutaGuia>(table),
+                  BaseReferences<_$AppDatabase, $RutasGuiaTable, FilaRutaGuia>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RutasGuiaTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RutasGuiaTable,
+      FilaRutaGuia,
+      $$RutasGuiaTableFilterComposer,
+      $$RutasGuiaTableOrderingComposer,
+      $$RutasGuiaTableAnnotationComposer,
+      $$RutasGuiaTableCreateCompanionBuilder,
+      $$RutasGuiaTableUpdateCompanionBuilder,
+      (
+        FilaRutaGuia,
+        BaseReferences<_$AppDatabase, $RutasGuiaTable, FilaRutaGuia>,
+      ),
+      FilaRutaGuia,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4579,6 +5110,8 @@ class $AppDatabaseManager {
       $$EventosTableTableManager(_db, _db.eventos);
   $$FotosEventoTableTableManager get fotosEvento =>
       $$FotosEventoTableTableManager(_db, _db.fotosEvento);
+  $$RutasGuiaTableTableManager get rutasGuia =>
+      $$RutasGuiaTableTableManager(_db, _db.rutasGuia);
 }
 
 // **************************************************************************

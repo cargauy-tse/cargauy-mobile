@@ -47,7 +47,7 @@ final class GuiasViewModelProvider
   }
 }
 
-String _$guiasViewModelHash() => r'99f67e8e0592de2d9bfdfa44c0b9b19e59579527';
+String _$guiasViewModelHash() => r'35bd18d58be1d0bef78596deae61ff6cd072faf1';
 
 /// Guías vigentes del chofer. Se leen de la base local y se refrescan al
 /// abrir la pantalla, al volver a la app y con pull-to-refresh.

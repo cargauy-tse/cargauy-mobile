@@ -99,7 +99,11 @@ void main() {
   }
 
   testWidgets('muestra la guía y su vehículo', (tester) async {
-    await abrir(tester, vehiculo: (_) => (200, vehiculoJson()));
+    await abrir(
+      tester,
+      vehiculo: (r) =>
+          r.ruta.endsWith('/ruta') ? (200, rutaJson()) : (200, vehiculoJson()),
+    );
 
     expect(find.text('ABCD1234'), findsOneWidget);
     expect(find.text('En viaje'), findsOneWidget);
@@ -107,7 +111,8 @@ void main() {
     expect(find.text('Planta Paysandú'), findsOneWidget);
     expect(find.text('Carga general'), findsOneWidget);
     expect(find.text('15.000,5 kg'), findsOneWidget);
-    expect(find.text('Ver ruta en Mapas'), findsOneWidget);
+    expect(find.text('496,8 km'), findsOneWidget);
+    expect(find.text('Ver ruta'), findsOneWidget);
     expect(find.text('Volvo FH'), findsOneWidget);
     expect(find.text('Matrícula SBC 4821'), findsOneWidget);
   });

@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/enums_guia.dart';
 import '../../../domain/models/guia.dart';
+import '../../../domain/models/ruta_guia.dart';
 import '../../../domain/models/vehiculo.dart';
+import '../../../utils/formato_distancia.dart';
 import '../../../utils/formato_fecha.dart';
 import '../../../utils/formato_peso.dart';
 import '../../core/themes/dimens.dart';
@@ -11,6 +13,8 @@ import '../../core/widgets/loading_view.dart';
 import '../../core/widgets/titulo_seccion.dart';
 import '../view_models/detalle_guia_view_model.dart';
 import 'etiqueta_estado_guia.dart';
+import 'guia_no_disponible.dart';
+import 'hoja_mapa_ruta.dart';
 import 'hoja_registrar_evento.dart';
 import 'numero_guia.dart';
 import 'tarjeta_eventos.dart';
@@ -35,17 +39,8 @@ class PantallaDetalleGuia extends ConsumerWidget {
     if (guia == null) {
       return Scaffold(
         appBar: appBar,
-        body: state.guiaLeida ? const _GuiaNoDisponible() : const LoadingView(),
+        body: state.guiaLeida ? const GuiaNoDisponible() : const LoadingView(),
       );
-    }
-
-    Future<void> abrirMapas() async {
-      final abierto = await viewModel.abrirRutaEnMapas();
-      if (!abierto && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo abrir la app de mapas')),
-        );
-      }
     }
 
     Future<void> iniciar() async {
@@ -108,7 +103,11 @@ class PantallaDetalleGuia extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const TituloSeccion('Recorrido'),
-                _TarjetaRecorrido(guia, alVerRuta: abrirMapas),
+                _TarjetaRecorrido(
+                  guia,
+                  ruta: state.ruta,
+                  alVerRuta: () => mostrarHojaMapaRuta(context, guia.id),
+                ),
                 const SizedBox(height: Dimens.paddingL),
                 const TituloSeccion('Carga'),
                 _TarjetaCarga(guia),
@@ -282,9 +281,14 @@ class _Encabezado extends StatelessWidget {
 }
 
 class _TarjetaRecorrido extends StatelessWidget {
-  const _TarjetaRecorrido(this.guia, {required this.alVerRuta});
+  const _TarjetaRecorrido(
+    this.guia, {
+    required this.ruta,
+    required this.alVerRuta,
+  });
 
   final Guia guia;
+  final EstadoRuta ruta;
   final VoidCallback alVerRuta;
 
   @override
@@ -303,9 +307,16 @@ class _TarjetaRecorrido extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // TODO(guias): calcular la distancia del recorrido.
-                const Expanded(
-                  child: _Celda(etiqueta: 'Distancia', valor: '—'),
+                Expanded(
+                  child: _Celda(
+                    etiqueta: 'Distancia',
+                    valor: switch (ruta) {
+                      RutaDisponible(:final ruta) => formatearDistancia(
+                        ruta.distanciaKm,
+                      ),
+                      _ => '—',
+                    },
+                  ),
                 ),
                 const VerticalDivider(width: 1),
                 Expanded(
@@ -325,8 +336,8 @@ class _TarjetaRecorrido extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(Dimens.alturaBoton),
               ),
-              icon: const Icon(Icons.near_me_outlined),
-              label: const Text('Ver ruta en Mapas'),
+              icon: const Icon(Icons.map_outlined),
+              label: const Text('Ver ruta'),
             ),
           ),
         ],
@@ -624,33 +635,6 @@ class _BarraAcciones extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: children,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _GuiaNoDisponible extends StatelessWidget {
-  const _GuiaNoDisponible();
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    final color = tema.colorScheme.onSurfaceVariant;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(Dimens.paddingL),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.description_outlined, size: 48, color: color),
-            const SizedBox(height: Dimens.paddingS),
-            Text(
-              'Esta guía ya no está asignada',
-              textAlign: TextAlign.center,
-              style: tema.textTheme.bodyLarge?.copyWith(color: color),
-            ),
-          ],
         ),
       ),
     );

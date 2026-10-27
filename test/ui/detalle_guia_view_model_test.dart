@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:carga_uy/data/repositories/repositorio_eventos.dart';
 import 'package:carga_uy/data/repositories/repositorio_guias.dart';
+import 'package:carga_uy/data/repositories/repositorio_rutas.dart';
 import 'package:carga_uy/data/repositories/repositorio_vehiculos.dart';
 import 'package:carga_uy/data/services/local/almacen_fotos_eventos.dart';
 import 'package:carga_uy/data/services/local/app_database.dart';
 import 'package:carga_uy/data/services/remote/api_client.dart';
 import 'package:carga_uy/domain/models/error_sincronizacion.dart';
 import 'package:carga_uy/domain/models/enums_evento.dart';
+import 'package:carga_uy/domain/models/ruta_guia.dart';
 import 'package:carga_uy/ui/guias/view_models/detalle_guia_view_model.dart';
 import 'package:carga_uy/utils/reloj.dart';
 import 'package:dio/dio.dart';
@@ -156,6 +158,36 @@ void main() {
     await pumpEventQueue();
 
     expect(container.read(provider).estadoVehiculo, EstadoVehiculo.sinAsignar);
+  });
+
+  test('al abrir trae la ruta y la muestra', () async {
+    await guardarGuia();
+    responder = (r) =>
+        r.ruta == '/guias/g1/ruta' ? (200, rutaJson()) : sinRed(r);
+
+    abrir();
+    await pumpEventQueue();
+
+    expect(
+      container.read(provider).ruta,
+      isA<RutaDisponible>().having(
+        (r) => r.ruta.distanciaKm,
+        'distanciaKm',
+        496.812,
+      ),
+    );
+  });
+
+  test('con la ruta en caché la muestra aunque no haya conexión', () async {
+    await guardarGuia();
+    responder = (_) => (200, rutaJson());
+    await container.read(repositorioRutasProvider).refrescar('g1');
+    responder = sinRed;
+
+    abrir();
+    await pumpEventQueue();
+
+    expect(container.read(provider).ruta, isA<RutaDisponible>());
   });
 
   test('una guía que no está se lee como null', () async {

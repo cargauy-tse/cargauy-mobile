@@ -8,11 +8,13 @@ import '../../../domain/models/enums_guia.dart';
 import 'daos/empresas_dao.dart';
 import 'daos/eventos_dao.dart';
 import 'daos/guias_dao.dart';
+import 'daos/rutas_guia_dao.dart';
 import 'daos/vehiculos_dao.dart';
 import 'tables/tabla_empresas.dart';
 import 'tables/tabla_eventos.dart';
 import 'tables/tabla_fotos_evento.dart';
 import 'tables/tabla_guias.dart';
+import 'tables/tabla_rutas_guia.dart';
 import 'tables/tabla_sincronizaciones.dart';
 import 'tables/tabla_vehiculos.dart';
 
@@ -31,15 +33,23 @@ AppDatabase appDatabase(Ref ref) {
 /// Tables live in `tables/` (one file per table) and are registered in
 /// [DriftDatabase.tables]; queries live in DAOs under `daos/`.
 @DriftDatabase(
-  tables: [Guias, Empresas, Sincronizaciones, Vehiculos, Eventos, FotosEvento],
-  daos: [GuiasDao, EmpresasDao, VehiculosDao, EventosDao],
+  tables: [
+    Guias,
+    Empresas,
+    Sincronizaciones,
+    Vehiculos,
+    Eventos,
+    FotosEvento,
+    RutasGuia,
+  ],
+  daos: [GuiasDao, EmpresasDao, VehiculosDao, EventosDao, RutasGuiaDao],
 )
 class AppDatabase extends _$AppDatabase {
   /// Pass an [executor] in tests, e.g. `NativeDatabase.memory()`.
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,6 +67,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 4) {
         await m.createTable(eventos);
         await m.createTable(fotosEvento);
+      }
+      if (from < 5) {
+        await m.createTable(rutasGuia);
       }
     },
   );
