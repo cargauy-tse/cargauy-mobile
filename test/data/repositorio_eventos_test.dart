@@ -4,6 +4,7 @@ import 'package:carga_uy/data/repositories/repositorio_eventos.dart';
 import 'package:carga_uy/data/services/local/almacen_fotos_eventos.dart';
 import 'package:carga_uy/data/services/local/app_database.dart';
 import 'package:carga_uy/data/services/remote/api_client.dart';
+import 'package:carga_uy/domain/models/coordenada.dart';
 import 'package:carga_uy/domain/models/enums_evento.dart';
 import 'package:carga_uy/domain/models/error_evento.dart';
 import 'package:carga_uy/utils/result.dart';
@@ -20,12 +21,14 @@ void main() {
   late (int, Object?) Function(RequestFalso) responder;
   String? ci;
   late int solicitudes;
+  Coordenada? ubicacion;
 
   setUp(() async {
     db = createTestDatabase();
     soporte = await Directory.systemTemp.createTemp('soporte');
     ci = '12345678';
     solicitudes = 0;
+    ubicacion = null;
     repositorio = RepositorioEventos(
       dao: db.eventosDao,
       api: ApiClient(
@@ -33,6 +36,7 @@ void main() {
           ..httpClientAdapter = AdaptadorHttpFalso((r) => responder(r)),
       ),
       fotos: AlmacenFotosEventos(directorioBase: () async => soporte),
+      ubicacion: () async => ubicacion,
       ciActual: () => ci,
       alRegistrar: () => solicitudes++,
       ahora: () => DateTime(2026, 10, 18, 11, 30),
@@ -72,6 +76,27 @@ void main() {
       expect(solicitudes, 1);
     });
 
+    test('guarda la ubicación del dispositivo', () async {
+      ubicacion = const Coordenada(latitud: -34.9, longitud: -56.2);
+
+      await repositorio.registrar(guiaId: 'g1', tipo: TipoEvento.inicio);
+
+      final evento = (await repositorio.observarEventos('g1').first).single;
+      expect(evento.ubicacion, ubicacion);
+    });
+
+    test('sin ubicación guarda el evento igual', () async {
+      final resultado = await repositorio.registrar(
+        guiaId: 'g1',
+        tipo: TipoEvento.inicio,
+      );
+
+      expect(resultado, isA<Ok<void>>());
+      final evento = (await repositorio.observarEventos('g1').first).single;
+      expect(evento.ubicacion, isNull);
+      expect(solicitudes, 1);
+    });
+
     test('sin sesión no guarda nada', () async {
       ci = null;
 
@@ -92,7 +117,12 @@ void main() {
     responder = (_) => (
       200,
       [
-        eventoJson(id: 'inicio', tipo: 'INICIO', peso: null),
+        eventoJson(
+          id: 'inicio',
+          tipo: 'INICIO',
+          peso: null,
+          ubicacion: {'latitud': -34.9, 'longitud': -56.2},
+        ),
         eventoJson(
           id: 'incidente',
           tipo: 'INCIDENTE',
@@ -119,6 +149,11 @@ void main() {
       ]),
     );
     expect(eventos.firstWhere((e) => e.id == 'incidente').cantidadFotos, 2);
+    expect(
+      eventos.firstWhere((e) => e.id == 'inicio').ubicacion,
+      const Coordenada(latitud: -34.9, longitud: -56.2),
+    );
+    expect(eventos.firstWhere((e) => e.id == 'incidente').ubicacion, isNull);
   });
 
   test('un rechazado expone el motivo', () async {

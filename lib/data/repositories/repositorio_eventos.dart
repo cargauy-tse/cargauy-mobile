@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../domain/models/coordenada.dart';
 import '../../domain/models/enums_evento.dart';
 import '../../domain/models/error_evento.dart';
 import '../../domain/models/error_sincronizacion.dart';
@@ -17,6 +18,7 @@ import '../services/local/daos/eventos_dao.dart';
 import '../services/remote/api_client.dart';
 import '../services/remote/dtos/evento_dto.dart';
 import '../services/sincronizacion/sincronizador_eventos.dart';
+import '../services/ubicacion/servicio_ubicacion.dart';
 import 'errores_sincronizacion.dart';
 import 'repositorio_auth.dart';
 
@@ -27,6 +29,7 @@ RepositorioEventos repositorioEventos(Ref ref) => RepositorioEventos(
   dao: ref.watch(appDatabaseProvider).eventosDao,
   api: ref.watch(apiClientProvider),
   fotos: ref.watch(almacenFotosEventosProvider),
+  ubicacion: ref.watch(servicioUbicacionProvider).ubicacionActual,
   ciActual: () => ref.read(repositorioAuthProvider).sesionActual?.ci,
   alRegistrar: () =>
       unawaited(ref.read(sincronizadorEventosProvider).solicitar()),
@@ -39,6 +42,7 @@ class RepositorioEventos {
     required this._dao,
     required this._api,
     required this._fotos,
+    required this._ubicacion,
     required this._ciActual,
     required this._alRegistrar,
     DateTime Function()? ahora,
@@ -51,6 +55,9 @@ class RepositorioEventos {
   final EventosDao _dao;
   final ApiClient _api;
   final AlmacenFotosEventos _fotos;
+
+  /// Ubicación actual del dispositivo; `null` si no se pudo obtener.
+  final Future<Coordenada?> Function() _ubicacion;
   final String? Function() _ciActual;
   final void Function() _alRegistrar;
   final DateTime Function() _ahora;
@@ -66,8 +73,9 @@ class RepositorioEventos {
   /// Pendientes y rechazados: los que se pierden al cerrar sesión.
   Future<int> contarNoEnviados() => _dao.contarNoEnviados();
 
-  /// Guarda el evento (y una copia de [fotos]) para enviarlo, con la hora
-  /// actual del dispositivo. No espera al envío.
+  /// Guarda el evento (y una copia de [fotos]) para enviarlo, con la hora y
+  /// la ubicación actuales del dispositivo. Sin ubicación se guarda igual.
+  /// No espera al envío.
   Future<Result<void>> registrar({
     required String guiaId,
     required TipoEvento tipo,
@@ -81,6 +89,9 @@ class RepositorioEventos {
       return const Result.error(ErrorRegistroEvento());
     }
     final id = _nuevoId();
+    // La hora es la del registro, no la de cuando llegó la ubicación.
+    final timestamp = _ahora().toUtc();
+    final ubicacion = await _ubicacion();
     var rutas = const <String>[];
     try {
       rutas = await _fotos.guardar(id, fotos);
@@ -89,9 +100,11 @@ class RepositorioEventos {
           id: id,
           guiaId: guiaId,
           tipo: tipo,
-          timestamp: _ahora().toUtc(),
+          timestamp: timestamp,
           peso: Value(peso),
           descripcion: Value(descripcion),
+          latitud: Value(ubicacion?.latitud),
+          longitud: Value(ubicacion?.longitud),
           estadoEnvio: EstadoEnvioEvento.pendiente,
           orden: 0,
           choferCi: ci,
@@ -182,6 +195,8 @@ extension on EventoDto {
       descripcion: Value(descripcion),
       cantidadFotos: Value(archivos?.length ?? 0),
       autogenerado: Value(autogenerado),
+      latitud: Value(ubicacion?.latitud),
+      longitud: Value(ubicacion?.longitud),
       estadoEnvio: EstadoEnvioEvento.enviado,
       orden: 0,
       choferCi: choferCi,
@@ -202,6 +217,13 @@ extension on FilaEventoConFotos {
         ? fotosLocales
         : evento.cantidadFotos,
     autogenerado: evento.autogenerado,
+    ubicacion: switch ((evento.latitud, evento.longitud)) {
+      (final latitud?, final longitud?) => Coordenada(
+        latitud: latitud,
+        longitud: longitud,
+      ),
+      _ => null,
+    },
     estadoEnvio: evento.estadoEnvio,
     rechazo: evento.estadoEnvio == EstadoEnvioEvento.rechazado
         ? TipoRechazoEvento.desdeCodigo(evento.codigoRechazo)

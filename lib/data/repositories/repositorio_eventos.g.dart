@@ -55,4 +55,4 @@ final class RepositorioEventosProvider
 }
 
 String _$repositorioEventosHash() =>
-    r'77db47f62df416ce59a22422163839b4a34cf771';
+    r'6c512bcb4e542505daccd186abad52efb7b2e341';

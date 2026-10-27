@@ -183,6 +183,7 @@ Map<String, dynamic> eventoJson({
   String? descripcion,
   List<Map<String, dynamic>>? archivos,
   bool? autogenerado,
+  Map<String, double>? ubicacion,
 }) => {
   'id': id,
   'guiaId': guiaId,
@@ -192,6 +193,7 @@ Map<String, dynamic> eventoJson({
   'descripcion': descripcion,
   'archivos': archivos,
   'autogenerado': autogenerado,
+  'ubicacion': ubicacion,
   'creado': timestamp,
 };
 

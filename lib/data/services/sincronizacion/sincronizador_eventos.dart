@@ -176,6 +176,9 @@ class SincronizadorEventos {
       'timestamp': evento.timestamp.toUtc().toIso8601String(),
       'peso': ?evento.peso,
       'descripcion': ?evento.descripcion,
+      if (evento.latitud case final latitud?)
+        if (evento.longitud case final longitud?)
+          'ubicacion': {'latitud': latitud, 'longitud': longitud},
     };
     final rutas = <String>[];
     for (final ruta in await _fotos.rutasAbsolutas(fotos)) {

@@ -21,6 +21,11 @@ abstract final class AppColors {
   static const warningDark = Color(0xFF7A5200); // texto sobre warningLight
   static const success = Color(0xFF28A745); // green.6
 
+  // Tipos de evento del viaje, como en el detalle de guía del web. teal y
+  // orange no están en el tema del web: son los de Mantine por defecto.
+  static const teal = Color(0xFF12B886); // teal.6
+  static const orange = Color(0xFFFD7E14); // orange.6
+
   static const gray50 = Color(0xFFF9F9F9); // gray.0
   static const gray100 = Color(0xFFF3F3F3); // gray.1
   static const gray200 = Color(0xFFE2E9F1); // gray.2

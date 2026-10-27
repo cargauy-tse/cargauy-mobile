@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'coordenada.dart';
 import 'enums_evento.dart';
 
 part 'evento_viaje.freezed.dart';
@@ -25,6 +26,9 @@ abstract class EventoViaje with _$EventoViaje {
 
     /// Solo en el fin: `true` si lo cerró el sistema.
     bool? autogenerado,
+
+    /// Dónde ocurrió, según el dispositivo; `null` si no la tenía.
+    Coordenada? ubicacion,
     required EstadoEnvioEvento estadoEnvio,
 
     /// Solo si [estadoEnvio] es [EstadoEnvioEvento.rechazado].

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/enums_evento.dart';
 import 'app_colors.dart';
 import 'dimens.dart';
 
@@ -49,6 +50,16 @@ abstract final class AppTheme {
     ),
   );
 
+  // Los mismos en los dos temas: se ven sobre el mapa, que siempre es claro.
+  static const _eventColors = AppEventColors(
+    inicio: AppColors.teal,
+    // No el primario: se confundiría con la ruta.
+    cargaDescarga: AppColors.secondary,
+    incidente: AppColors.orange,
+    fin: AppColors.gray600,
+    contorno: AppColors.white,
+  );
+
   static ThemeData _build(ColorScheme colors, AppStatusColors statusColors) {
     final base = ThemeData(colorScheme: colors, fontFamily: _bodyFont);
     const shape = RoundedRectangleBorder(
@@ -59,7 +70,7 @@ abstract final class AppTheme {
 
     return base.copyWith(
       textTheme: _withHeadingFont(base.textTheme),
-      extensions: [statusColors],
+      extensions: [statusColors, _eventColors],
       // Fondo gris para que resalten las tarjetas y secciones blancas.
       scaffoldBackgroundColor: colors.surfaceContainerLow,
       appBarTheme: AppBarThemeData(
@@ -230,6 +241,64 @@ class AppStatusColors extends ThemeExtension<AppStatusColors> {
         other.onWarningContainer,
         t,
       )!,
+    );
+  }
+}
+
+/// Color de cada tipo de evento del viaje, los mismos que en el web.
+///
+/// Usage: `Theme.of(context).extension<AppEventColors>()!.de(tipo)`.
+@immutable
+class AppEventColors extends ThemeExtension<AppEventColors> {
+  const AppEventColors({
+    required this.inicio,
+    required this.cargaDescarga,
+    required this.incidente,
+    required this.fin,
+    required this.contorno,
+  });
+
+  final Color inicio;
+
+  /// Carga y descarga comparten color, como en el web.
+  final Color cargaDescarga;
+  final Color incidente;
+  final Color fin;
+
+  /// Borde de los puntos, para que se distingan sobre el mapa.
+  final Color contorno;
+
+  Color de(TipoEvento tipo) => switch (tipo) {
+    TipoEvento.inicio => inicio,
+    TipoEvento.carga || TipoEvento.descarga => cargaDescarga,
+    TipoEvento.incidente => incidente,
+    TipoEvento.fin => fin,
+  };
+
+  @override
+  AppEventColors copyWith({
+    Color? inicio,
+    Color? cargaDescarga,
+    Color? incidente,
+    Color? fin,
+    Color? contorno,
+  }) => AppEventColors(
+    inicio: inicio ?? this.inicio,
+    cargaDescarga: cargaDescarga ?? this.cargaDescarga,
+    incidente: incidente ?? this.incidente,
+    fin: fin ?? this.fin,
+    contorno: contorno ?? this.contorno,
+  );
+
+  @override
+  AppEventColors lerp(AppEventColors? other, double t) {
+    if (other == null) return this;
+    return AppEventColors(
+      inicio: Color.lerp(inicio, other.inicio, t)!,
+      cargaDescarga: Color.lerp(cargaDescarga, other.cargaDescarga, t)!,
+      incidente: Color.lerp(incidente, other.incidente, t)!,
+      fin: Color.lerp(fin, other.fin, t)!,
+      contorno: Color.lerp(contorno, other.contorno, t)!,
     );
   }
 }

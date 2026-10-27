@@ -49,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -70,6 +70,11 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await m.createTable(rutasGuia);
+      }
+      // Si se creó en el paso 4 ya tiene las columnas.
+      if (from >= 4 && from < 6) {
+        await m.addColumn(eventos, eventos.latitud);
+        await m.addColumn(eventos, eventos.longitud);
       }
     },
   );
