@@ -65,7 +65,7 @@ final class DetalleGuiaViewModelProvider
 }
 
 String _$detalleGuiaViewModelHash() =>
-    r'fd363295044e3d0e46c6c87af6eca555caaba48a';
+    r'116cfd2257cd92c6b34fb0ba0e72a2c6c6438a00';
 
 /// Una guía con su vehículo y sus eventos. Se leen de la base local; el
 /// vehículo y los eventos se refrescan al abrir la pantalla.

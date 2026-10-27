@@ -228,3 +228,16 @@ class ElegirFotosFalso implements ElegirFotos {
     return fotos.take(maximo).toList();
   }
 }
+
+/// (-34.9, -56.2), (-32.8, -56.5), (-31.4, -57.9): de Montevideo a Salto.
+const polilineaMontevideoSalto = '~k_tE~p_vI_dyK~qy@_mpG~lpG';
+
+Map<String, dynamic> rutaJson({
+  String polilinea = polilineaMontevideoSalto,
+  double distanciaKm = 496.812,
+  int duracionSegundos = 21600,
+}) => {
+  'polilinea': polilinea,
+  'distanciaKm': distanciaKm,
+  'duracionSegundos': duracionSegundos,
+};

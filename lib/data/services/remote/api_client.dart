@@ -9,6 +9,7 @@ import 'dtos/empresa_dto.dart';
 import 'dtos/evento_dto.dart';
 import 'dtos/guia_dto.dart';
 import 'dtos/pagina_dto.dart';
+import 'dtos/ruta_guia_dto.dart';
 import 'dtos/sesion_dto.dart';
 import 'dtos/vehiculo_dto.dart';
 
@@ -127,6 +128,15 @@ class ApiClient {
   Future<VehiculoDto> obtenerVehiculo(String id) async {
     final respuesta = await dio.get<Map<String, dynamic>>('/vehiculos/$id');
     return VehiculoDto.fromJson(respuesta.data!);
+  }
+
+  /// Ruta esperada de la guía. 404 con código `RUTA_NO_ENCONTRADA` si el
+  /// backend no tiene ruta para ella.
+  Future<RutaGuiaDto> obtenerRuta(String guiaId) async {
+    final respuesta = await dio.get<Map<String, dynamic>>(
+      '/guias/$guiaId/ruta',
+    );
+    return RutaGuiaDto.fromJson(respuesta.data!);
   }
 
   /// Eventos del viaje de la guía, en orden cronológico. No es paginado.

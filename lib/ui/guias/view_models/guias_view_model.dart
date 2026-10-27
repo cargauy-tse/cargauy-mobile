@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/repositories/repositorio_empresas.dart';
 import '../../../data/repositories/repositorio_guias.dart';
+import '../../../data/repositories/repositorio_rutas.dart';
 import '../../../data/repositories/repositorio_vehiculos.dart';
 import '../../../domain/models/empresa.dart';
 import '../../../domain/models/enums_guia.dart';
@@ -113,6 +114,7 @@ class GuiasViewModel extends _$GuiasViewModel {
     if (resultados.first is Ok<void>) {
       // En segundo plano: no cambia el estado de la pantalla.
       unawaited(ref.read(repositorioVehiculosProvider).precargarFaltantes());
+      unawaited(ref.read(repositorioRutasProvider).precargarFaltantes());
     }
     final error = resultados
         .map((r) => r is Error<void> ? r.error : null)
