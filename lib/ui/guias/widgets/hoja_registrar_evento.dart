@@ -155,7 +155,13 @@ class _HojaRegistrarEventoState extends ConsumerState<HojaRegistrarEvento> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(Dimens.alturaBoton),
               ),
-              child: const Text('Registrar'),
+              // Puede tardar unos segundos en obtener la ubicación.
+              child: state.guardando
+                  ? const SizedBox.square(
+                      dimension: Dimens.paddingM,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Registrar'),
             ),
             const SizedBox(height: Dimens.paddingS),
             OutlinedButton(

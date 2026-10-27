@@ -15,6 +15,10 @@ class Eventos extends Table {
   RealColumn get peso => real().nullable()();
   TextColumn get descripcion => text().nullable()();
 
+  /// Dónde ocurrió, según el dispositivo; ambas `null` si no la tenía.
+  RealColumn get latitud => real().nullable()();
+  RealColumn get longitud => real().nullable()();
+
   /// Fotos según el backend; las locales están en `FotosEvento`.
   IntColumn get cantidadFotos => integer().withDefault(const Constant(0))();
   BoolColumn get autogenerado => boolean().nullable()();

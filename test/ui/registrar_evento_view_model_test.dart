@@ -32,6 +32,7 @@ void main() {
             fotos: AlmacenFotosEventos(
               directorioBase: () => throw UnimplementedError(),
             ),
+            ubicacion: () async => null,
             ciActual: () => '12345678',
             alRegistrar: () {},
           ),

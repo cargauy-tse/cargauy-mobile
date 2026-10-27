@@ -145,11 +145,15 @@ class PantallaDetalleGuia extends ConsumerWidget {
             ],
             FilledButton.icon(
               // Deshabilitado (en gris) si no se puede iniciar.
-              onPressed: impedimento == null ? iniciar : null,
+              onPressed: impedimento == null && !state.registrando
+                  ? iniciar
+                  : null,
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(Dimens.alturaBoton),
               ),
-              icon: const Icon(Icons.play_arrow),
+              icon: state.registrando
+                  ? const _IndicadorRegistrando()
+                  : const Icon(Icons.play_arrow),
               label: const Text('Iniciar viaje'),
             ),
           ],
@@ -166,11 +170,13 @@ class PantallaDetalleGuia extends ConsumerWidget {
             ),
             const SizedBox(height: Dimens.paddingS),
             FilledButton.icon(
-              onPressed: finalizar,
+              onPressed: state.registrando ? null : finalizar,
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(Dimens.alturaBoton),
               ),
-              icon: const Icon(Icons.outlined_flag),
+              icon: state.registrando
+                  ? const _IndicadorRegistrando()
+                  : const Icon(Icons.outlined_flag),
               label: const Text('Finalizar viaje'),
             ),
           ],
@@ -639,4 +645,16 @@ class _BarraAcciones extends StatelessWidget {
       ),
     );
   }
+}
+
+/// En lugar del ícono de los botones de inicio y fin mientras se guarda el
+/// evento (puede tardar unos segundos en obtener la ubicación).
+class _IndicadorRegistrando extends StatelessWidget {
+  const _IndicadorRegistrando();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: Dimens.paddingM,
+    child: CircularProgressIndicator(strokeWidth: 2),
+  );
 }

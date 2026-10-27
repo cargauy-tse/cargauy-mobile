@@ -63,6 +63,10 @@ abstract class DetalleGuiaState with _$DetalleGuiaState {
     /// Id de la guía con el viaje en curso, sea esta u otra.
     String? guiaEnCursoId,
     @Default(EstadoRuta.noCacheada()) EstadoRuta ruta,
+
+    /// Guardando el inicio o el fin (puede esperar unos segundos por la
+    /// ubicación).
+    @Default(false) bool registrando,
   }) = _DetalleGuiaState;
 
   const DetalleGuiaState._();
@@ -143,9 +147,12 @@ class DetalleGuiaViewModel extends _$DetalleGuiaViewModel {
   Future<bool> finalizarViaje() => _registrar(TipoEvento.fin);
 
   Future<bool> _registrar(TipoEvento tipo) async {
+    if (state.registrando) return false;
+    state = state.copyWith(registrando: true);
     final resultado = await ref
         .read(repositorioEventosProvider)
         .registrar(guiaId: guiaId, tipo: tipo);
+    if (ref.mounted) state = state.copyWith(registrando: false);
     return resultado is Ok;
   }
 

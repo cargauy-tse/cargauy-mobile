@@ -17,6 +17,9 @@ EventoDto _$EventoDtoFromJson(Map<String, dynamic> json) => EventoDto(
       ?.map((e) => ArchivoEventoDto.fromJson(e as Map<String, dynamic>))
       .toList(),
   autogenerado: json['autogenerado'] as bool?,
+  ubicacion: json['ubicacion'] == null
+      ? null
+      : CoordenadaDto.fromJson(json['ubicacion'] as Map<String, dynamic>),
 );
 
 ArchivoEventoDto _$ArchivoEventoDtoFromJson(Map<String, dynamic> json) =>

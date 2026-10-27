@@ -1978,6 +1978,28 @@ class $EventosTable extends Eventos with TableInfo<$EventosTable, FilaEvento> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _latitudMeta = const VerificationMeta(
+    'latitud',
+  );
+  @override
+  late final GeneratedColumn<double> latitud = GeneratedColumn<double>(
+    'latitud',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _longitudMeta = const VerificationMeta(
+    'longitud',
+  );
+  @override
+  late final GeneratedColumn<double> longitud = GeneratedColumn<double>(
+    'longitud',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _cantidadFotosMeta = const VerificationMeta(
     'cantidadFotos',
   );
@@ -2064,6 +2086,8 @@ class $EventosTable extends Eventos with TableInfo<$EventosTable, FilaEvento> {
     timestamp,
     peso,
     descripcion,
+    latitud,
+    longitud,
     cantidadFotos,
     autogenerado,
     estadoEnvio,
@@ -2118,6 +2142,18 @@ class $EventosTable extends Eventos with TableInfo<$EventosTable, FilaEvento> {
           data['descripcion']!,
           _descripcionMeta,
         ),
+      );
+    }
+    if (data.containsKey('latitud')) {
+      context.handle(
+        _latitudMeta,
+        latitud.isAcceptableOrUnknown(data['latitud']!, _latitudMeta),
+      );
+    }
+    if (data.containsKey('longitud')) {
+      context.handle(
+        _longitudMeta,
+        longitud.isAcceptableOrUnknown(data['longitud']!, _longitudMeta),
       );
     }
     if (data.containsKey('cantidad_fotos')) {
@@ -2204,6 +2240,14 @@ class $EventosTable extends Eventos with TableInfo<$EventosTable, FilaEvento> {
         DriftSqlType.string,
         data['${effectivePrefix}descripcion'],
       ),
+      latitud: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitud'],
+      ),
+      longitud: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitud'],
+      ),
       cantidadFotos: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}cantidad_fotos'],
@@ -2259,6 +2303,10 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
   final double? peso;
   final String? descripcion;
 
+  /// Dónde ocurrió, según el dispositivo; ambas `null` si no la tenía.
+  final double? latitud;
+  final double? longitud;
+
   /// Fotos según el backend; las locales están en `FotosEvento`.
   final int cantidadFotos;
   final bool? autogenerado;
@@ -2282,6 +2330,8 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
     required this.timestamp,
     this.peso,
     this.descripcion,
+    this.latitud,
+    this.longitud,
     required this.cantidadFotos,
     this.autogenerado,
     required this.estadoEnvio,
@@ -2304,6 +2354,12 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
     }
     if (!nullToAbsent || descripcion != null) {
       map['descripcion'] = Variable<String>(descripcion);
+    }
+    if (!nullToAbsent || latitud != null) {
+      map['latitud'] = Variable<double>(latitud);
+    }
+    if (!nullToAbsent || longitud != null) {
+      map['longitud'] = Variable<double>(longitud);
     }
     map['cantidad_fotos'] = Variable<int>(cantidadFotos);
     if (!nullToAbsent || autogenerado != null) {
@@ -2333,6 +2389,12 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
       descripcion: descripcion == null && nullToAbsent
           ? const Value.absent()
           : Value(descripcion),
+      latitud: latitud == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latitud),
+      longitud: longitud == null && nullToAbsent
+          ? const Value.absent()
+          : Value(longitud),
       cantidadFotos: Value(cantidadFotos),
       autogenerado: autogenerado == null && nullToAbsent
           ? const Value.absent()
@@ -2361,6 +2423,8 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
       timestamp: serializer.fromJson<DateTime>(json['timestamp']),
       peso: serializer.fromJson<double?>(json['peso']),
       descripcion: serializer.fromJson<String?>(json['descripcion']),
+      latitud: serializer.fromJson<double?>(json['latitud']),
+      longitud: serializer.fromJson<double?>(json['longitud']),
       cantidadFotos: serializer.fromJson<int>(json['cantidadFotos']),
       autogenerado: serializer.fromJson<bool?>(json['autogenerado']),
       estadoEnvio: $EventosTable.$converterestadoEnvio.fromJson(
@@ -2384,6 +2448,8 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
       'timestamp': serializer.toJson<DateTime>(timestamp),
       'peso': serializer.toJson<double?>(peso),
       'descripcion': serializer.toJson<String?>(descripcion),
+      'latitud': serializer.toJson<double?>(latitud),
+      'longitud': serializer.toJson<double?>(longitud),
       'cantidadFotos': serializer.toJson<int>(cantidadFotos),
       'autogenerado': serializer.toJson<bool?>(autogenerado),
       'estadoEnvio': serializer.toJson<String>(
@@ -2403,6 +2469,8 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
     DateTime? timestamp,
     Value<double?> peso = const Value.absent(),
     Value<String?> descripcion = const Value.absent(),
+    Value<double?> latitud = const Value.absent(),
+    Value<double?> longitud = const Value.absent(),
     int? cantidadFotos,
     Value<bool?> autogenerado = const Value.absent(),
     EstadoEnvioEvento? estadoEnvio,
@@ -2417,6 +2485,8 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
     timestamp: timestamp ?? this.timestamp,
     peso: peso.present ? peso.value : this.peso,
     descripcion: descripcion.present ? descripcion.value : this.descripcion,
+    latitud: latitud.present ? latitud.value : this.latitud,
+    longitud: longitud.present ? longitud.value : this.longitud,
     cantidadFotos: cantidadFotos ?? this.cantidadFotos,
     autogenerado: autogenerado.present ? autogenerado.value : this.autogenerado,
     estadoEnvio: estadoEnvio ?? this.estadoEnvio,
@@ -2437,6 +2507,8 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
       descripcion: data.descripcion.present
           ? data.descripcion.value
           : this.descripcion,
+      latitud: data.latitud.present ? data.latitud.value : this.latitud,
+      longitud: data.longitud.present ? data.longitud.value : this.longitud,
       cantidadFotos: data.cantidadFotos.present
           ? data.cantidadFotos.value
           : this.cantidadFotos,
@@ -2464,6 +2536,8 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
           ..write('timestamp: $timestamp, ')
           ..write('peso: $peso, ')
           ..write('descripcion: $descripcion, ')
+          ..write('latitud: $latitud, ')
+          ..write('longitud: $longitud, ')
           ..write('cantidadFotos: $cantidadFotos, ')
           ..write('autogenerado: $autogenerado, ')
           ..write('estadoEnvio: $estadoEnvio, ')
@@ -2483,6 +2557,8 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
     timestamp,
     peso,
     descripcion,
+    latitud,
+    longitud,
     cantidadFotos,
     autogenerado,
     estadoEnvio,
@@ -2501,6 +2577,8 @@ class FilaEvento extends DataClass implements Insertable<FilaEvento> {
           other.timestamp == this.timestamp &&
           other.peso == this.peso &&
           other.descripcion == this.descripcion &&
+          other.latitud == this.latitud &&
+          other.longitud == this.longitud &&
           other.cantidadFotos == this.cantidadFotos &&
           other.autogenerado == this.autogenerado &&
           other.estadoEnvio == this.estadoEnvio &&
@@ -2517,6 +2595,8 @@ class EventosCompanion extends UpdateCompanion<FilaEvento> {
   final Value<DateTime> timestamp;
   final Value<double?> peso;
   final Value<String?> descripcion;
+  final Value<double?> latitud;
+  final Value<double?> longitud;
   final Value<int> cantidadFotos;
   final Value<bool?> autogenerado;
   final Value<EstadoEnvioEvento> estadoEnvio;
@@ -2532,6 +2612,8 @@ class EventosCompanion extends UpdateCompanion<FilaEvento> {
     this.timestamp = const Value.absent(),
     this.peso = const Value.absent(),
     this.descripcion = const Value.absent(),
+    this.latitud = const Value.absent(),
+    this.longitud = const Value.absent(),
     this.cantidadFotos = const Value.absent(),
     this.autogenerado = const Value.absent(),
     this.estadoEnvio = const Value.absent(),
@@ -2548,6 +2630,8 @@ class EventosCompanion extends UpdateCompanion<FilaEvento> {
     required DateTime timestamp,
     this.peso = const Value.absent(),
     this.descripcion = const Value.absent(),
+    this.latitud = const Value.absent(),
+    this.longitud = const Value.absent(),
     this.cantidadFotos = const Value.absent(),
     this.autogenerado = const Value.absent(),
     required EstadoEnvioEvento estadoEnvio,
@@ -2570,6 +2654,8 @@ class EventosCompanion extends UpdateCompanion<FilaEvento> {
     Expression<DateTime>? timestamp,
     Expression<double>? peso,
     Expression<String>? descripcion,
+    Expression<double>? latitud,
+    Expression<double>? longitud,
     Expression<int>? cantidadFotos,
     Expression<bool>? autogenerado,
     Expression<String>? estadoEnvio,
@@ -2586,6 +2672,8 @@ class EventosCompanion extends UpdateCompanion<FilaEvento> {
       if (timestamp != null) 'timestamp': timestamp,
       if (peso != null) 'peso': peso,
       if (descripcion != null) 'descripcion': descripcion,
+      if (latitud != null) 'latitud': latitud,
+      if (longitud != null) 'longitud': longitud,
       if (cantidadFotos != null) 'cantidad_fotos': cantidadFotos,
       if (autogenerado != null) 'autogenerado': autogenerado,
       if (estadoEnvio != null) 'estado_envio': estadoEnvio,
@@ -2604,6 +2692,8 @@ class EventosCompanion extends UpdateCompanion<FilaEvento> {
     Value<DateTime>? timestamp,
     Value<double?>? peso,
     Value<String?>? descripcion,
+    Value<double?>? latitud,
+    Value<double?>? longitud,
     Value<int>? cantidadFotos,
     Value<bool?>? autogenerado,
     Value<EstadoEnvioEvento>? estadoEnvio,
@@ -2620,6 +2710,8 @@ class EventosCompanion extends UpdateCompanion<FilaEvento> {
       timestamp: timestamp ?? this.timestamp,
       peso: peso ?? this.peso,
       descripcion: descripcion ?? this.descripcion,
+      latitud: latitud ?? this.latitud,
+      longitud: longitud ?? this.longitud,
       cantidadFotos: cantidadFotos ?? this.cantidadFotos,
       autogenerado: autogenerado ?? this.autogenerado,
       estadoEnvio: estadoEnvio ?? this.estadoEnvio,
@@ -2653,6 +2745,12 @@ class EventosCompanion extends UpdateCompanion<FilaEvento> {
     }
     if (descripcion.present) {
       map['descripcion'] = Variable<String>(descripcion.value);
+    }
+    if (latitud.present) {
+      map['latitud'] = Variable<double>(latitud.value);
+    }
+    if (longitud.present) {
+      map['longitud'] = Variable<double>(longitud.value);
     }
     if (cantidadFotos.present) {
       map['cantidad_fotos'] = Variable<int>(cantidadFotos.value);
@@ -2692,6 +2790,8 @@ class EventosCompanion extends UpdateCompanion<FilaEvento> {
           ..write('timestamp: $timestamp, ')
           ..write('peso: $peso, ')
           ..write('descripcion: $descripcion, ')
+          ..write('latitud: $latitud, ')
+          ..write('longitud: $longitud, ')
           ..write('cantidadFotos: $cantidadFotos, ')
           ..write('autogenerado: $autogenerado, ')
           ..write('estadoEnvio: $estadoEnvio, ')
@@ -4369,6 +4469,8 @@ typedef $$EventosTableCreateCompanionBuilder = EventosCompanion Function({
   required DateTime timestamp,
   Value<double?> peso,
   Value<String?> descripcion,
+  Value<double?> latitud,
+  Value<double?> longitud,
   Value<int> cantidadFotos,
   Value<bool?> autogenerado,
   required EstadoEnvioEvento estadoEnvio,
@@ -4385,6 +4487,8 @@ typedef $$EventosTableUpdateCompanionBuilder = EventosCompanion Function({
   Value<DateTime> timestamp,
   Value<double?> peso,
   Value<String?> descripcion,
+  Value<double?> latitud,
+  Value<double?> longitud,
   Value<int> cantidadFotos,
   Value<bool?> autogenerado,
   Value<EstadoEnvioEvento> estadoEnvio,
@@ -4432,6 +4536,16 @@ class $$EventosTableFilterComposer
 
   ColumnFilters<String> get descripcion => $composableBuilder(
     column: $table.descripcion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitud => $composableBuilder(
+    column: $table.latitud,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitud => $composableBuilder(
+    column: $table.longitud,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4511,6 +4625,16 @@ class $$EventosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get latitud => $composableBuilder(
+    column: $table.latitud,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitud => $composableBuilder(
+    column: $table.longitud,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get cantidadFotos => $composableBuilder(
     column: $table.cantidadFotos,
     builder: (column) => ColumnOrderings(column),
@@ -4575,6 +4699,12 @@ class $$EventosTableAnnotationComposer
     column: $table.descripcion,
     builder: (column) => column,
   );
+
+  GeneratedColumn<double> get latitud =>
+      $composableBuilder(column: $table.latitud, builder: (column) => column);
+
+  GeneratedColumn<double> get longitud =>
+      $composableBuilder(column: $table.longitud, builder: (column) => column);
 
   GeneratedColumn<int> get cantidadFotos => $composableBuilder(
     column: $table.cantidadFotos,
@@ -4644,6 +4774,8 @@ class $$EventosTableTableManager
                 Value<DateTime> timestamp = const Value.absent(),
                 Value<double?> peso = const Value.absent(),
                 Value<String?> descripcion = const Value.absent(),
+                Value<double?> latitud = const Value.absent(),
+                Value<double?> longitud = const Value.absent(),
                 Value<int> cantidadFotos = const Value.absent(),
                 Value<bool?> autogenerado = const Value.absent(),
                 Value<EstadoEnvioEvento> estadoEnvio = const Value.absent(),
@@ -4659,6 +4791,8 @@ class $$EventosTableTableManager
                 timestamp: timestamp,
                 peso: peso,
                 descripcion: descripcion,
+                latitud: latitud,
+                longitud: longitud,
                 cantidadFotos: cantidadFotos,
                 autogenerado: autogenerado,
                 estadoEnvio: estadoEnvio,
@@ -4676,6 +4810,8 @@ class $$EventosTableTableManager
                 required DateTime timestamp,
                 Value<double?> peso = const Value.absent(),
                 Value<String?> descripcion = const Value.absent(),
+                Value<double?> latitud = const Value.absent(),
+                Value<double?> longitud = const Value.absent(),
                 Value<int> cantidadFotos = const Value.absent(),
                 Value<bool?> autogenerado = const Value.absent(),
                 required EstadoEnvioEvento estadoEnvio,
@@ -4691,6 +4827,8 @@ class $$EventosTableTableManager
                 timestamp: timestamp,
                 peso: peso,
                 descripcion: descripcion,
+                latitud: latitud,
+                longitud: longitud,
                 cantidadFotos: cantidadFotos,
                 autogenerado: autogenerado,
                 estadoEnvio: estadoEnvio,

@@ -92,6 +92,21 @@ void main() {
     expect(envios, 1);
   });
 
+  test('envía la ubicación si el evento la tiene', () async {
+    await db.eventosDao.insertar(
+      filaEvento('a')
+          .copyWith(latitud: const Value(-34.9), longitud: const Value(-56.2)),
+      [],
+    );
+
+    await sincronizador.solicitar();
+
+    expect((http.requests.single.cuerpo! as Map)['ubicacion'], {
+      'latitud': -34.9,
+      'longitud': -56.2,
+    });
+  });
+
   test('un incidente con fotos va como multipart y las borra', () async {
     final rutas = await conFotos('a', 2);
 
