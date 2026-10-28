@@ -30,19 +30,33 @@ class GuiasDao extends DatabaseAccessor<AppDatabase> with _$GuiasDaoMixin {
   late final _conInicio = _conEvento(TipoEvento.inicio);
   late final _conFin = _conEvento(TipoEvento.fin);
 
-  /// Primero las que están en curso (también si el inicio no se envió);
-  /// después por fecha.
-  Stream<List<FilaGuiaConEmpresa>> observarGuias({String? empresaId}) {
+  /// Las vigentes o, si [historicas], las finalizadas y no realizadas, según
+  /// el estado efectivo (ver [_historica]). Las vigentes van primero las que
+  /// están en curso (también si el inicio no se envió) y después por fecha;
+  /// las históricas, de la más nueva a la más vieja.
+  Stream<List<FilaGuiaConEmpresa>> observarGuias({
+    String? empresaId,
+    bool historicas = false,
+  }) {
     final consulta = _guiasConEmpresa();
-    if (empresaId != null) consulta.where(guias.empresaId.equals(empresaId));
-    final enCurso =
-        (guias.estado.equalsValue(EstadoGuia.enCurso) | _conInicio) &
-        _conFin.not();
-    consulta.orderBy([
-      OrderingTerm.desc(enCurso),
-      OrderingTerm.asc(guias.fecha),
-      OrderingTerm.asc(guias.id),
-    ]);
+    var filtro = historicas ? _historica : _historica.not();
+    if (empresaId != null) filtro &= guias.empresaId.equals(empresaId);
+    consulta.where(filtro);
+    if (historicas) {
+      consulta.orderBy([
+        OrderingTerm.desc(guias.fecha),
+        OrderingTerm.asc(guias.id),
+      ]);
+    } else {
+      final enCurso =
+          (guias.estado.equalsValue(EstadoGuia.enCurso) | _conInicio) &
+          _conFin.not();
+      consulta.orderBy([
+        OrderingTerm.desc(enCurso),
+        OrderingTerm.asc(guias.fecha),
+        OrderingTerm.asc(guias.id),
+      ]);
+    }
     return consulta.watch().map(
       (filas) => [for (final fila in filas) _leer(fila)],
     );
@@ -66,6 +80,14 @@ class GuiasDao extends DatabaseAccessor<AppDatabase> with _$GuiasDaoMixin {
     conFin: fila.read(_conFin)!,
   );
 
+  /// Si el viaje ya terminó o no se hizo, contando los eventos sin enviar:
+  /// un fin local la finaliza y un inicio local saca a una no realizada.
+  /// Debe dar lo mismo que `estadoEfectivo` en el repositorio.
+  Expression<bool> get _historica =>
+      _conFin |
+      guias.estado.equalsValue(EstadoGuia.finalizada) |
+      (guias.estado.equalsValue(EstadoGuia.noRealizada) & _conInicio.not());
+
   /// Si la guía tiene un evento [tipo] no rechazado.
   Expression<bool> _conEvento(TipoEvento tipo) => existsQuery(
     select(eventos)..where(
@@ -76,11 +98,15 @@ class GuiasDao extends DatabaseAccessor<AppDatabase> with _$GuiasDaoMixin {
     ),
   );
 
-  /// Cantidad de guías por id de empresa, sin importar el filtro activo.
-  Stream<Map<String, int>> observarCantidadPorEmpresa() {
+  /// Cantidad de guías vigentes (o [historicas]) por id de empresa, sin
+  /// importar el filtro activo.
+  Stream<Map<String, int>> observarCantidadPorEmpresa({
+    bool historicas = false,
+  }) {
     final cantidad = guias.id.count();
     final consulta = selectOnly(guias)
       ..addColumns([guias.empresaId, cantidad])
+      ..where(historicas ? _historica : _historica.not())
       ..groupBy([guias.empresaId]);
     return consulta.watch().map(
       (filas) => {
@@ -91,13 +117,16 @@ class GuiasDao extends DatabaseAccessor<AppDatabase> with _$GuiasDaoMixin {
   }
 
   /// Reemplaza las guías locales por [filas], que deben ser **todas** las
-  /// guías vigentes del servidor: las que no están se borran (se desasignaron
-  /// o dejaron de estar vigentes). Las de [conservar] y las que tienen
-  /// eventos pendientes o rechazados quedan como estaban, para seguir
+  /// guías vigentes del servidor más las finalizadas y no realizadas desde el
+  /// día [desde] (`YYYY-MM-DD`): las que no están se borran (se desasignaron).
+  /// Las finalizadas y no realizadas de antes de [desde] ya no se sincronizan
+  /// y quedan como historial. También quedan como estaban las de [conservar]
+  /// y las que tienen eventos pendientes o rechazados, para seguir
   /// mostrándolos.
   Future<void> reconciliar(
     List<GuiasCompanion> filas, {
     Set<String> conservar = const {},
+    required String desde,
     required DateTime ahora,
   }) => transaction(() async {
     await batch((b) => b.insertAllOnConflictUpdate(guias, filas));
@@ -105,6 +134,9 @@ class GuiasDao extends DatabaseAccessor<AppDatabase> with _$GuiasDaoMixin {
     await (delete(guias)..where(
           (g) =>
               g.id.isNotIn(ids) &
+              (g.estado.isInValues(EstadoGuia.historicos) &
+                      g.fecha.isSmallerThanValue(desde))
+                  .not() &
               notExistsQuery(
                 select(eventos)..where(
                   (e) =>

@@ -129,9 +129,10 @@ class PantallaDetalleGuia extends ConsumerWidget {
           ),
         ],
       ),
-      // Los eventos se registran solo durante el viaje.
+      // Los eventos se registran solo durante el viaje. Las finalizadas y no
+      // realizadas son historial: no se pueden iniciar.
       bottomNavigationBar: switch (guia.estado) {
-        EstadoGuia.pendiente || EstadoGuia.noRealizada => _BarraAcciones(
+        EstadoGuia.pendiente => _BarraAcciones(
           children: [
             if (impedimento != null) ...[
               Text(
@@ -181,7 +182,9 @@ class PantallaDetalleGuia extends ConsumerWidget {
             ),
           ],
         ),
-        EstadoGuia.incompleta || EstadoGuia.finalizada => null,
+        EstadoGuia.incompleta ||
+        EstadoGuia.noRealizada ||
+        EstadoGuia.finalizada => null,
       },
     );
   }

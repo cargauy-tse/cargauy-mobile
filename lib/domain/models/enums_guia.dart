@@ -14,6 +14,9 @@ enum EstadoGuia {
 
   finalizada;
 
+  /// Los del historial: el viaje terminó o no se hizo. No se pueden iniciar.
+  static const historicos = [finalizada, noRealizada];
+
   /// Traduce el valor del backend; `null` si la app no lo conoce.
   static EstadoGuia? desdeCodigo(String codigo) => switch (codigo) {
     'INCOMPLETA' => incompleta,

@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/repositories/repositorio_guias.dart';
 import '../../../domain/models/enums_guia.dart';
 import '../../../domain/models/error_sincronizacion.dart';
+import '../../../routing/routes.dart';
 import '../../../utils/formato_fecha.dart';
 import '../../core/themes/dimens.dart';
 import '../../core/widgets/error_view.dart';
@@ -12,14 +14,18 @@ import '../view_models/guias_view_model.dart';
 import 'selector_empresa.dart';
 import 'tarjeta_guia.dart';
 
-/// Guías vigentes asignadas al chofer.
+/// Guías vigentes asignadas al chofer o, si [historicas], las finalizadas y
+/// no realizadas.
 class PantallaGuias extends ConsumerWidget {
-  const PantallaGuias({super.key});
+  const PantallaGuias({super.key, this.historicas = false});
+
+  final bool historicas;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(guiasViewModelProvider);
-    final viewModel = ref.read(guiasViewModelProvider.notifier);
+    final provider = guiasViewModelProvider(historicas: historicas);
+    final state = ref.watch(provider);
+    final viewModel = ref.read(provider.notifier);
     final guias = state.guias;
     final nuncaSincronizado = state.ultimaSincronizacion == null;
 
@@ -51,7 +57,10 @@ class PantallaGuias extends ConsumerWidget {
             if (guias.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
-                child: _SinGuias(filtrando: state.empresaSeleccionada != null),
+                child: _SinGuias(
+                  historicas: historicas,
+                  filtrando: state.empresaSeleccionada != null,
+                ),
               )
             else
               SliverPadding(
@@ -64,7 +73,13 @@ class PantallaGuias extends ConsumerWidget {
                       TituloSeccion(_tituloSeccion(seccion.estado)),
                       for (final (i, guia) in seccion.guias.indexed) ...[
                         if (i > 0) const SizedBox(height: Dimens.paddingM),
-                        TarjetaGuia(guia, ahora: ahora),
+                        TarjetaGuia(
+                          guia,
+                          ahora: ahora,
+                          ruta: historicas
+                              ? Routes.detalleHistorial(guia.id)
+                              : Routes.detalleGuia(guia.id),
+                        ),
                       ],
                     ],
                   ],
@@ -77,7 +92,10 @@ class PantallaGuias extends ConsumerWidget {
 
     final colores = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Guías'), scrolledUnderElevation: 0),
+      appBar: AppBar(
+        title: Text(historicas ? 'Historial' : 'Guías'),
+        scrolledUnderElevation: 0,
+      ),
       body: Column(
         children: [
           ColoredBox(
@@ -158,8 +176,9 @@ class _AvisoDesactualizado extends StatelessWidget {
 }
 
 class _SinGuias extends StatelessWidget {
-  const _SinGuias({required this.filtrando});
+  const _SinGuias({required this.historicas, required this.filtrando});
 
+  final bool historicas;
   final bool filtrando;
 
   @override
@@ -172,12 +191,23 @@ class _SinGuias extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.local_shipping_outlined, size: 48, color: color),
+            Icon(
+              historicas ? Icons.history : Icons.local_shipping_outlined,
+              size: 48,
+              color: color,
+            ),
             const SizedBox(height: Dimens.paddingS),
             Text(
-              filtrando
-                  ? 'No tiene guías de esta empresa'
-                  : 'No tiene guías asignadas',
+              switch ((historicas, filtrando)) {
+                (false, false) => 'No tiene guías asignadas',
+                (false, true) => 'No tiene guías de esta empresa',
+                (true, false) =>
+                  'No tiene guías finalizadas en los últimos '
+                      '${RepositorioGuias.diasHistorial} días',
+                (true, true) =>
+                  'No tiene guías finalizadas de esta empresa en los '
+                      'últimos ${RepositorioGuias.diasHistorial} días',
+              },
               textAlign: TextAlign.center,
               style: tema.textTheme.bodyLarge?.copyWith(color: color),
             ),

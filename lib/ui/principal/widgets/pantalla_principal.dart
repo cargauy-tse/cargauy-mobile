@@ -39,6 +39,11 @@ class PantallaPrincipal extends StatelessWidget {
               label: 'Guías',
             ),
             NavigationDestination(
+              icon: Icon(Icons.history_outlined),
+              selectedIcon: Icon(Icons.history),
+              label: 'Historial',
+            ),
+            NavigationDestination(
               icon: Icon(Icons.settings_outlined),
               selectedIcon: Icon(Icons.settings),
               label: 'Ajustes',

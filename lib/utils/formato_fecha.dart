@@ -32,4 +32,9 @@ String formatearHace(DateTime momento, DateTime ahora) {
   return dias == 1 ? 'hace 1 día' : 'hace $dias días';
 }
 
+/// `2026-10-16`, el formato de las fechas del backend. Solo usa el día de
+/// [fecha].
+String formatearDia(DateTime fecha) =>
+    '${fecha.year}-${_dosDigitos(fecha.month)}-${_dosDigitos(fecha.day)}';
+
 String _dosDigitos(int n) => n.toString().padLeft(2, '0');

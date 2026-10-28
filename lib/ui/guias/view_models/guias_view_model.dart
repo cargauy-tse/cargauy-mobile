@@ -20,6 +20,10 @@ part 'guias_view_model.g.dart';
 @freezed
 abstract class GuiasState with _$GuiasState {
   const factory GuiasState({
+    /// Si es la lista del historial (finalizadas y no realizadas) y no la de
+    /// las vigentes.
+    @Default(false) bool historicas,
+
     /// `null` hasta la primera lectura de la base local.
     List<Guia>? guias,
     @Default([]) List<Empresa> empresas,
@@ -52,7 +56,8 @@ abstract class GuiasState with _$GuiasState {
       (porEstado[guia.estado] ??= []).add(guia);
     }
     return [
-      for (final estado in _ordenSecciones)
+      for (final estado
+          in historicas ? _ordenSeccionesHistorial : _ordenSecciones)
         if (porEstado[estado] case final grupo?) (estado: estado, guias: grupo),
     ];
   }
@@ -64,25 +69,29 @@ const _ordenSecciones = [
   EstadoGuia.enCurso,
   EstadoGuia.pendiente,
   EstadoGuia.incompleta,
-  EstadoGuia.noRealizada,
-  EstadoGuia.finalizada,
 ];
 
-/// Guías vigentes del chofer. Se leen de la base local y se refrescan al
-/// abrir la pantalla, al volver a la app y con pull-to-refresh.
+const _ordenSeccionesHistorial = [
+  EstadoGuia.finalizada,
+  EstadoGuia.noRealizada,
+];
+
+/// Guías vigentes del chofer o, si [historicas], su historial. Se leen de la
+/// base local y se refrescan (las dos listas juntas) al abrir la pantalla, al
+/// volver a la app y con pull-to-refresh.
 @riverpod
 class GuiasViewModel extends _$GuiasViewModel {
   StreamSubscription<List<Guia>>? _guias;
 
   @override
-  GuiasState build() {
+  GuiasState build({required bool historicas}) {
     final empresas = ref
         .watch(repositorioEmpresasProvider)
         .observarEmpresas()
         .listen(_alCambiarEmpresas);
     final cantidades = ref
         .watch(repositorioGuiasProvider)
-        .observarCantidadPorEmpresa()
+        .observarCantidadPorEmpresa(historicas: historicas)
         .listen((c) => state = state.copyWith(cantidadPorEmpresa: c));
     final ultima = ref
         .watch(repositorioGuiasProvider)
@@ -100,7 +109,7 @@ class GuiasViewModel extends _$GuiasViewModel {
     _suscribirGuias(null);
     // Después de que build devuelva el estado inicial.
     Future.microtask(refrescar);
-    return const GuiasState();
+    return GuiasState(historicas: historicas);
   }
 
   Future<void> refrescar() async {
@@ -133,7 +142,7 @@ class GuiasViewModel extends _$GuiasViewModel {
     _guias?.cancel();
     _guias = ref
         .read(repositorioGuiasProvider)
-        .observarGuias(empresaId: empresaId)
+        .observarGuias(empresaId: empresaId, historicas: historicas)
         .listen((guias) => state = state.copyWith(guias: guias));
   }
 

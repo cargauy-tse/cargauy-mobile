@@ -231,7 +231,7 @@ void main() {
   testWidgets('se puede iniciar una guía con la fecha ya pasada', (
     tester,
   ) async {
-    await abrir(tester, estado: 'NO_REALIZADA', fecha: '2026-10-18');
+    await abrir(tester, estado: 'PENDIENTE', fecha: '2026-10-18');
 
     expect(botonIniciar(tester).onPressed, isNotNull);
     await tester.tap(find.text('Iniciar viaje'));
@@ -241,6 +241,15 @@ void main() {
 
     expect(find.text('En viaje'), findsOneWidget);
   });
+
+  for (final estado in ['NO_REALIZADA', 'FINALIZADA']) {
+    testWidgets('una guía $estado no se puede iniciar', (tester) async {
+      await abrir(tester, estado: estado, fecha: '2026-10-18');
+
+      expect(find.text('Iniciar viaje'), findsNothing);
+      expect(find.text('Registrar evento'), findsNothing);
+    });
+  }
 
   testWidgets('registra una carga después de validar el peso', (tester) async {
     await abrir(tester);

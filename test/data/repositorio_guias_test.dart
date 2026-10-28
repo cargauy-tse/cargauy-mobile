@@ -46,8 +46,9 @@ void main() {
 
   test('trae todas las páginas de las vigentes y las guarda', () async {
     crear(
-      (r) => switch (r.query['page']) {
-        1 => (200, paginaJson([guiaJson(id: 'a')], totalPaginas: 2)),
+      (r) => switch ((r.query['vigentes'], r.query['page'])) {
+        ('false', _) => (200, paginaJson([])),
+        (_, 1) => (200, paginaJson([guiaJson(id: 'a')], totalPaginas: 2)),
         _ => (200, paginaJson([guiaJson(id: 'b')], page: 2, totalPaginas: 2)),
       },
     );
@@ -55,8 +56,9 @@ void main() {
     final resultado = await repositorio.refrescar();
 
     expect(resultado, isA<Ok<void>>());
-    expect(http.requests.map((r) => r.ruta), ['/guias/mias', '/guias/mias']);
-    expect(http.requests.first.query, {
+    final vigentes = http.requests.where((r) => r.query['vigentes'] == 'true');
+    expect(vigentes.map((r) => r.ruta), ['/guias/mias', '/guias/mias']);
+    expect(vigentes.first.query, {
       'vigentes': 'true',
       'page': 1,
       'size': 100,
@@ -142,7 +144,103 @@ void main() {
 
     await Future.wait([repositorio.refrescar(), repositorio.refrescar()]);
 
-    expect(http.requests, hasLength(1));
+    // Una para las vigentes y otra para el historial.
+    expect(http.requests, hasLength(2));
+  });
+
+  group('historial', () {
+    (int, Object?) servidor(
+      RequestFalso r, {
+      List<Map<String, dynamic>> vigentes = const [],
+      List<Map<String, dynamic>> historial = const [],
+    }) =>
+        (200, paginaJson(r.query['vigentes'] == 'true' ? vigentes : historial));
+
+    Future<List<String>> idsHistorial() async => [
+      for (final g in await repositorio.observarGuias(historicas: true).first)
+        g.id,
+    ];
+
+    test('pide las finalizadas de los últimos 30 días', () async {
+      crear(servidor);
+
+      await repositorio.refrescar();
+
+      final pedido = http.requests.singleWhere(
+        (r) => r.query['vigentes'] == 'false',
+      );
+      expect(pedido.query, {
+        'vigentes': 'false',
+        'fechaDesde': '2026-09-17',
+        'page': 1,
+        'size': 100,
+        'sort': 'fecha,desc',
+      });
+    });
+
+    test('guarda las finalizadas y no realizadas aparte', () async {
+      crear(
+        (r) => servidor(
+          r,
+          vigentes: [guiaJson(id: 'v')],
+          historial: [
+            guiaJson(id: 'f', estado: 'FINALIZADA', fecha: '2026-10-01'),
+            guiaJson(id: 'n', estado: 'NO_REALIZADA', fecha: '2026-10-05'),
+          ],
+        ),
+      );
+
+      await repositorio.refrescar();
+
+      expect((await guiasLocales()).map((g) => g.id), ['v']);
+      expect(await idsHistorial(), ['n', 'f']);
+    });
+
+    test('conserva las anteriores al período aunque ya no vengan', () async {
+      var historial = [
+        guiaJson(id: 'vieja', estado: 'FINALIZADA', fecha: '2026-09-16'),
+        guiaJson(id: 'reciente', estado: 'FINALIZADA', fecha: '2026-09-17'),
+      ];
+      crear((r) => servidor(r, historial: historial));
+      await repositorio.refrescar();
+
+      historial = [];
+      await repositorio.refrescar();
+
+      // La del 17/9 entra en el período: si no vino, se desasignó.
+      expect(await idsHistorial(), ['vieja']);
+    });
+
+    test('si falla el historial no toca las vigentes', () async {
+      var fallar = false;
+      crear(
+        (r) => fallar && r.query['vigentes'] == 'false'
+            ? (503, errorJson(503, 'X'))
+            : servidor(r, vigentes: [guiaJson(id: fallar ? 'nueva' : 'a')]),
+      );
+      await repositorio.refrescar();
+
+      fallar = true;
+      final resultado = await repositorio.refrescar();
+
+      expect(tipoDeError(resultado), TipoErrorSincronizacion.servidor);
+      expect((await guiasLocales()).map((g) => g.id), ['a']);
+    });
+
+    test('un fin sin enviar la pasa al historial', () async {
+      crear((r) => servidor(r, vigentes: [guiaJson(id: 'g1')]));
+      await repositorio.refrescar();
+
+      await db.eventosDao.insertar(
+        filaEvento('i', tipo: TipoEvento.inicio),
+        [],
+      );
+      await db.eventosDao.insertar(filaEvento('f', tipo: TipoEvento.fin), []);
+
+      expect(await guiasLocales(), isEmpty);
+      final historial = await repositorio.observarGuias(historicas: true).first;
+      expect(historial.single.estado, EstadoGuia.finalizada);
+    });
   });
 
   test('observarGuiaEnCurso cuenta el inicio y el fin sin enviar', () async {
