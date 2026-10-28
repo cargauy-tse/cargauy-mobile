@@ -8,6 +8,7 @@ import '../../../data/repositories/repositorio_guias.dart';
 import '../../../data/repositories/repositorio_rutas.dart';
 import '../../../data/repositories/repositorio_vehiculos.dart';
 import '../../../domain/models/enums_evento.dart';
+import '../../../domain/models/enums_guia.dart';
 import '../../../domain/models/error_sincronizacion.dart';
 import '../../../domain/models/evento_viaje.dart';
 import '../../../domain/models/guia.dart';
@@ -136,9 +137,10 @@ class DetalleGuiaViewModel extends _$DetalleGuiaViewModel {
     return null;
   }
 
-  /// Registra el inicio del viaje; `false` si no se pudo guardar o si
-  /// [impedimentoInicio] no lo permite.
+  /// Registra el inicio del viaje; `false` si no se pudo guardar, si la guía
+  /// no está pendiente o si [impedimentoInicio] no lo permite.
   Future<bool> iniciarViaje() async {
+    if (state.guia?.estado != EstadoGuia.pendiente) return false;
     if (impedimentoInicio != null) return false;
     return _registrar(TipoEvento.inicio);
   }

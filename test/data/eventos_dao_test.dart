@@ -160,12 +160,15 @@ void main() {
       creado: DateTime.utc(2026, 10, 1),
     );
     final ahora = DateTime.utc(2026, 10, 17);
+    // Las finalizadas y no realizadas de antes se conservan.
+    const desde = '2026-09-17';
 
     test('informan inicio y fin locales que no fueron rechazados', () async {
-      await db.guiasDao.reconciliar([
-        guia('g1', EstadoGuia.pendiente),
-        guia('g2', EstadoGuia.pendiente),
-      ], ahora: ahora);
+      await db.guiasDao.reconciliar(
+        [guia('g1', EstadoGuia.pendiente), guia('g2', EstadoGuia.pendiente)],
+        desde: desde,
+        ahora: ahora,
+      );
       await dao.insertar(filaEvento('i1', tipo: TipoEvento.inicio), []);
       await dao.insertar(filaEvento('f1', tipo: TipoEvento.fin), []);
       await dao.insertar(
@@ -181,10 +184,11 @@ void main() {
     });
 
     test('las iniciadas localmente se ordenan como en curso', () async {
-      await db.guiasDao.reconciliar([
-        guia('a', EstadoGuia.pendiente),
-        guia('b', EstadoGuia.pendiente),
-      ], ahora: ahora);
+      await db.guiasDao.reconciliar(
+        [guia('a', EstadoGuia.pendiente), guia('b', EstadoGuia.pendiente)],
+        desde: desde,
+        ahora: ahora,
+      );
       await dao.insertar(
         filaEvento('i', guiaId: 'b', tipo: TipoEvento.inicio),
         [],
@@ -195,18 +199,22 @@ void main() {
     });
 
     test('reconciliar conserva las que tienen eventos sin enviar', () async {
-      await db.guiasDao.reconciliar([
-        guia('pendiente', EstadoGuia.enCurso),
-        guia('rechazado', EstadoGuia.enCurso),
-        guia('enviado', EstadoGuia.enCurso),
-      ], ahora: ahora);
+      await db.guiasDao.reconciliar(
+        [
+          guia('pendiente', EstadoGuia.enCurso),
+          guia('rechazado', EstadoGuia.enCurso),
+          guia('enviado', EstadoGuia.enCurso),
+        ],
+        desde: desde,
+        ahora: ahora,
+      );
       await dao.insertar(filaEvento('a', guiaId: 'pendiente'), []);
       await dao.insertar(filaEvento('b', guiaId: 'rechazado'), []);
       await dao.marcarRechazado('b', null);
       await dao.insertar(filaEvento('c', guiaId: 'enviado'), []);
       await dao.marcarEnviado('c');
 
-      await db.guiasDao.reconciliar([], ahora: ahora);
+      await db.guiasDao.reconciliar([], desde: desde, ahora: ahora);
 
       final guias = await db.guiasDao.observarGuias().first;
       expect(

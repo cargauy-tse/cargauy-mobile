@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../../domain/models/enums_guia.dart';
 import '../app_database.dart';
 import '../tables/tabla_guias.dart';
 import '../tables/tabla_vehiculos.dart';
@@ -17,12 +18,14 @@ class VehiculosDao extends DatabaseAccessor<AppDatabase>
   Future<void> guardar(VehiculosCompanion fila) =>
       into(vehiculos).insertOnConflictUpdate(fila);
 
-  /// Vehículos de alguna guía local que no están en caché.
+  /// Vehículos de alguna guía vigente local que no están en caché. Los del
+  /// historial se piden recién al abrir la guía.
   Future<List<String>> idsFaltantes() async {
     final consulta = selectOnly(guias, distinct: true)
       ..addColumns([guias.vehiculoId])
       ..where(
         guias.vehiculoId.isNotNull() &
+            guias.estado.isNotInValues(EstadoGuia.historicos) &
             guias.vehiculoId.isNotInQuery(
               selectOnly(vehiculos)..addColumns([vehiculos.id]),
             ),

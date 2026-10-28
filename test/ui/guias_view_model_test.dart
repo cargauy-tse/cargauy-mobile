@@ -18,6 +18,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late (int, Object?) Function(RequestFalso) responder;
+  final vigentes = guiasViewModelProvider(historicas: false);
+  final historial = guiasViewModelProvider(historicas: true);
 
   ProviderContainer crear() {
     final baseDeDatos = createTestDatabase();
@@ -36,18 +38,26 @@ void main() {
       container.dispose();
       await baseDeDatos.close();
     });
-    // Mantiene vivo el provider autoDispose.
-    container.listen(guiasViewModelProvider, (_, _) {});
+    // Mantiene vivos los providers autoDispose.
+    container.listen(vigentes, (_, _) {});
+    container.listen(historial, (_, _) {});
     return container;
   }
 
   (int, Object?) servidor(RequestFalso r) => switch (r.ruta) {
     '/vehiculos/v1' => (200, vehiculoJson()),
-    '/guias/mias' => (
+    '/guias/mias' when r.query['vigentes'] == 'true' => (
       200,
       paginaJson([
         guiaJson(id: 'a', empresaId: 'e1'),
         guiaJson(id: 'b', empresaId: 'e2'),
+      ]),
+    ),
+    '/guias/mias' => (
+      200,
+      paginaJson([
+        guiaJson(id: 'h1', estado: 'FINALIZADA', fecha: '2026-10-10'),
+        guiaJson(id: 'h2', estado: 'NO_REALIZADA', fecha: '2026-10-12'),
       ]),
     ),
     _ => (
@@ -62,11 +72,11 @@ void main() {
   test('al abrirse refresca y muestra las guías con su empresa', () async {
     responder = servidor;
     final container = crear();
-    expect(container.read(guiasViewModelProvider).guias, isNull);
+    expect(container.read(vigentes).guias, isNull);
 
     await pumpEventQueue();
 
-    final state = container.read(guiasViewModelProvider);
+    final state = container.read(vigentes);
     expect(state.refrescando, isFalse);
     expect(state.error, isNull);
     expect(state.ultimaSincronizacion, isNotNull);
@@ -82,15 +92,28 @@ void main() {
     final container = crear();
     await pumpEventQueue();
 
-    container.read(guiasViewModelProvider.notifier).seleccionarEmpresa('e2');
+    container.read(vigentes.notifier).seleccionarEmpresa('e2');
     await pumpEventQueue();
 
-    final state = container.read(guiasViewModelProvider);
+    final state = container.read(vigentes);
     expect(state.empresaSeleccionada, 'e2');
     expect(state.guias!.map((g) => g.id), ['b']);
     // Las cantidades no dependen del filtro.
     expect(state.cantidadPorEmpresa, {'e1': 1, 'e2': 1});
     expect(state.cantidadTotal, 2);
+  });
+
+  test('el historial muestra las finalizadas y no realizadas', () async {
+    responder = servidor;
+    final container = crear();
+    await pumpEventQueue();
+
+    final state = container.read(historial);
+    expect(state.historicas, isTrue);
+    // De la más nueva a la más vieja.
+    expect(state.guias!.map((g) => g.id), ['h2', 'h1']);
+    expect(state.cantidadPorEmpresa, {'e1': 2});
+    expect(container.read(vigentes).guias!.map((g) => g.id), ['a', 'b']);
   });
 
   test('al refrescar precarga los vehículos de las guías', () async {
@@ -114,9 +137,9 @@ void main() {
       requestOptions: RequestOptions(),
       reason: 'sin red',
     );
-    await container.read(guiasViewModelProvider.notifier).refrescar();
+    await container.read(vigentes.notifier).refrescar();
 
-    final state = container.read(guiasViewModelProvider);
+    final state = container.read(vigentes);
     expect(state.error?.tipo, TipoErrorSincronizacion.sinConexion);
     expect(state.guias, hasLength(2));
   });
@@ -158,5 +181,23 @@ void main() {
       ],
     );
     expect(const GuiasState().secciones, isEmpty);
+
+    final historicas = GuiasState(
+      historicas: true,
+      guias: [
+        guia('n1', EstadoGuia.noRealizada),
+        guia('f1', EstadoGuia.finalizada),
+      ],
+    );
+    expect(
+      [
+        for (final s in historicas.secciones)
+          [s.estado, for (final g in s.guias) g.id],
+      ],
+      [
+        [EstadoGuia.finalizada, 'f1'],
+        [EstadoGuia.noRealizada, 'n1'],
+      ],
+    );
   });
 }

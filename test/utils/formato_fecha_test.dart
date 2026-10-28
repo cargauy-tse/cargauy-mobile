@@ -19,4 +19,9 @@ void main() {
     expect(hace(const Duration(days: 1)), 'hace 1 día');
     expect(hace(const Duration(days: 4)), 'hace 4 días');
   });
+
+  test('formatearDia', () {
+    expect(formatearDia(DateTime(2026, 3, 5)), '2026-03-05');
+    expect(formatearDia(DateTime(2026, 10, 17, 23, 59)), '2026-10-17');
+  });
 }

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../config/env.dart';
+import '../../../utils/formato_fecha.dart';
 import '../../repositories/repositorio_auth.dart';
 import 'dtos/empresa_dto.dart';
 import 'dtos/evento_dto.dart';
@@ -94,19 +95,25 @@ class ApiClient {
     return SesionDto.fromJson(respuesta.data!);
   }
 
-  /// Una página ([pagina] empieza en 1) de las guías vigentes del chofer
-  /// (`INCOMPLETA`, `PENDIENTE`, `EN_CURSO`), de todas sus empresas.
+  /// Una página ([pagina] empieza en 1) de las guías del chofer, de todas sus
+  /// empresas: las vigentes (`INCOMPLETA`, `PENDIENTE`, `EN_CURSO`) de la más
+  /// vieja a la más nueva, o si no [vigentes] las `FINALIZADA` y
+  /// `NO_REALIZADA` de la más nueva a la más vieja. Con [fechaDesde], solo
+  /// las de ese día en adelante.
   Future<PaginaDto<GuiaDto>> listarMisGuias({
     required int pagina,
+    bool vigentes = true,
+    DateTime? fechaDesde,
     int tamanio = 100,
   }) async {
     final respuesta = await dio.get<Map<String, dynamic>>(
       '/guias/mias',
       queryParameters: {
-        'vigentes': 'true',
+        'vigentes': '$vigentes',
+        if (fechaDesde != null) 'fechaDesde': formatearDia(fechaDesde),
         'page': pagina,
         'size': tamanio,
-        'sort': 'fecha,asc',
+        'sort': vigentes ? 'fecha,asc' : 'fecha,desc',
       },
     );
     return PaginaDto.fromJson(

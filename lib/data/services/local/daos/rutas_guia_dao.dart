@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../../domain/models/enums_guia.dart';
 import '../app_database.dart';
 import '../tables/tabla_guias.dart';
 import '../tables/tabla_rutas_guia.dart';
@@ -19,14 +20,16 @@ class RutasGuiaDao extends DatabaseAccessor<AppDatabase>
   Future<void> guardar(RutasGuiaCompanion fila) =>
       into(rutasGuia).insertOnConflictUpdate(fila);
 
-  /// Guías locales cuya ruta no está en caché.
+  /// Guías vigentes locales cuya ruta no está en caché. Las del historial se
+  /// piden recién al abrirlas.
   Future<List<String>> idsFaltantes() async {
     final consulta = selectOnly(guias)
       ..addColumns([guias.id])
       ..where(
-        guias.id.isNotInQuery(
-          selectOnly(rutasGuia)..addColumns([rutasGuia.guiaId]),
-        ),
+        guias.estado.isNotInValues(EstadoGuia.historicos) &
+            guias.id.isNotInQuery(
+              selectOnly(rutasGuia)..addColumns([rutasGuia.guiaId]),
+            ),
       );
     final filas = await consulta.get();
     return [for (final f in filas) f.read(guias.id)!];

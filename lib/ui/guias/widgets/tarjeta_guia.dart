@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/enums_guia.dart';
 import '../../../domain/models/guia.dart';
-import '../../../routing/routes.dart';
 import '../../../utils/formato_fecha.dart';
 import '../../../utils/formato_peso.dart';
 import '../../core/themes/dimens.dart';
@@ -11,9 +10,17 @@ import 'etiqueta_estado_guia.dart';
 import 'numero_guia.dart';
 
 class TarjetaGuia extends StatelessWidget {
-  const TarjetaGuia(this.guia, {super.key, required this.ahora});
+  const TarjetaGuia(
+    this.guia, {
+    super.key,
+    required this.ahora,
+    required this.ruta,
+  });
 
   final Guia guia;
+
+  /// Detalle de la guía, en la pestaña de la lista.
+  final String ruta;
 
   /// Para mostrar "Salida hoy" / "Salida mañana".
   final DateTime ahora;
@@ -37,7 +44,7 @@ class TarjetaGuia extends StatelessWidget {
           : null,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push(Routes.detalleGuia(guia.id)),
+        onTap: () => context.push(ruta),
         child: Padding(
           padding: const EdgeInsets.all(Dimens.paddingM),
           child: Column(

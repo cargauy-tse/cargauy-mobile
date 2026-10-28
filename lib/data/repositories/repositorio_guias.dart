@@ -6,6 +6,7 @@ import '../../domain/models/coordenada.dart';
 import '../../domain/models/enums_guia.dart';
 import '../../domain/models/error_sincronizacion.dart';
 import '../../domain/models/guia.dart';
+import '../../utils/formato_fecha.dart';
 import '../../utils/logger.dart';
 import '../../utils/result.dart';
 import '../services/local/app_database.dart';
@@ -22,8 +23,11 @@ RepositorioGuias repositorioGuias(Ref ref) => RepositorioGuias(
   api: ref.watch(apiClientProvider),
 );
 
-/// Guías vigentes del chofer. Se leen siempre de la base local;
-/// [refrescar] la reemplaza con una foto completa del servidor.
+/// Guías del chofer: las vigentes y el historial (finalizadas y no
+/// realizadas). Se leen siempre de la base local; [refrescar] la reemplaza
+/// con una foto del servidor de las vigentes y de los últimos
+/// [diasHistorial] días del historial. Las más viejas no se vuelven a pedir
+/// y quedan como estaban.
 class RepositorioGuias {
   RepositorioGuias({
     required this._dao,
@@ -33,8 +37,13 @@ class RepositorioGuias {
 
   static const _log = Logger('RepositorioGuias');
 
-  /// Con 100 por página son 5000 guías vigentes: más que eso es un error.
+  /// Con 100 por página son 5000 guías de cada tipo: más que eso es un
+  /// error.
   static const maxPaginas = 50;
+
+  /// Cuántos días hacia atrás se sincroniza el historial, según la fecha del
+  /// viaje.
+  static const diasHistorial = 30;
 
   final GuiasDao _dao;
   final ApiClient _api;
@@ -42,8 +51,13 @@ class RepositorioGuias {
 
   Future<Result<void>>? _refrescoEnCurso;
 
-  Stream<List<Guia>> observarGuias({String? empresaId}) => _dao
-      .observarGuias(empresaId: empresaId)
+  /// Las vigentes o, si [historicas], las finalizadas y no realizadas
+  /// (contando los eventos sin enviar).
+  Stream<List<Guia>> observarGuias({
+    String? empresaId,
+    bool historicas = false,
+  }) => _dao
+      .observarGuias(empresaId: empresaId, historicas: historicas)
       .map((filas) => [for (final f in filas) f.aDominio()]);
 
   /// `null` si la guía no está en la base local.
@@ -56,32 +70,36 @@ class RepositorioGuias {
     (guias) => guias.where((g) => g.estado == EstadoGuia.enCurso).firstOrNull,
   );
 
-  Stream<Map<String, int>> observarCantidadPorEmpresa() =>
-      _dao.observarCantidadPorEmpresa();
+  Stream<Map<String, int>> observarCantidadPorEmpresa({
+    bool historicas = false,
+  }) => _dao.observarCantidadPorEmpresa(historicas: historicas);
 
   Stream<DateTime?> observarUltimaSincronizacion() =>
       _dao.observarUltimaSincronizacion();
 
-  /// Trae todas las páginas y recién ahí reemplaza las guías locales. Si
-  /// falla cualquier página no toca nada: una foto parcial borraría guías
-  /// que siguen asignadas. Las llamadas concurrentes comparten el request.
+  /// Trae todas las páginas de las vigentes y del historial reciente, y
+  /// recién ahí reemplaza las guías locales. Si falla cualquier página no
+  /// toca nada: una foto parcial borraría guías que siguen asignadas (o que
+  /// recién pasaron al historial). Las llamadas concurrentes comparten el
+  /// request.
   Future<Result<void>> refrescar() => _refrescoEnCurso ??= _refrescar()
       .whenComplete(() => _refrescoEnCurso = null);
 
   Future<Result<void>> _refrescar() async {
-    final dtos = <GuiaDto>[];
+    final ahora = _ahora();
+    final desde = DateTime(ahora.year, ahora.month, ahora.day - diasHistorial);
+    final List<GuiaDto> dtos;
     try {
-      for (var pagina = 1; ; pagina++) {
-        final respuesta = await _api.listarMisGuias(pagina: pagina);
-        if (respuesta.totalPaginas > maxPaginas) {
-          _log.severe('Demasiadas guías vigentes: ${respuesta.totalElementos}');
-          return const Result.error(
-            ErrorSincronizacion(TipoErrorSincronizacion.desconocido),
-          );
-        }
-        dtos.addAll(respuesta.contenido);
-        if (pagina >= respuesta.totalPaginas) break;
-      }
+      final [vigentes, historial] = await Future.wait([
+        _traerTodas(vigentes: true),
+        _traerTodas(vigentes: false, fechaDesde: desde),
+      ]);
+      dtos = [...vigentes, ...historial];
+    } on _DemasiadasGuias catch (e) {
+      _log.severe('Demasiadas guías: ${e.totalElementos}');
+      return const Result.error(
+        ErrorSincronizacion(TipoErrorSincronizacion.desconocido),
+      );
     } on DioException catch (e) {
       _log.info('No se pudieron traer las guías: ${e.type}');
       return Result.error(ErrorSincronizacion(tipoErrorSincronizacion(e)));
@@ -108,7 +126,12 @@ class RepositorioGuias {
     }
 
     try {
-      await _dao.reconciliar(filas, conservar: conservar, ahora: _ahora());
+      await _dao.reconciliar(
+        filas,
+        conservar: conservar,
+        desde: formatearDia(desde),
+        ahora: ahora,
+      );
     } on Exception catch (e, st) {
       _log.severe('No se pudieron guardar las guías', e, st);
       return const Result.error(
@@ -117,6 +140,31 @@ class RepositorioGuias {
     }
     return const Result.ok(null);
   }
+
+  Future<List<GuiaDto>> _traerTodas({
+    required bool vigentes,
+    DateTime? fechaDesde,
+  }) async {
+    final dtos = <GuiaDto>[];
+    for (var pagina = 1; ; pagina++) {
+      final respuesta = await _api.listarMisGuias(
+        pagina: pagina,
+        vigentes: vigentes,
+        fechaDesde: fechaDesde,
+      );
+      if (respuesta.totalPaginas > maxPaginas) {
+        throw _DemasiadasGuias(respuesta.totalElementos);
+      }
+      dtos.addAll(respuesta.contenido);
+      if (pagina >= respuesta.totalPaginas) return dtos;
+    }
+  }
+}
+
+class _DemasiadasGuias implements Exception {
+  const _DemasiadasGuias(this.totalElementos);
+
+  final int totalElementos;
 }
 
 extension on GuiaDto {

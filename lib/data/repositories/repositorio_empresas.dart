@@ -34,7 +34,14 @@ class RepositorioEmpresas {
     (filas) => [for (final f in filas) f.aDominio()],
   );
 
-  Future<Result<void>> refrescar() async {
+  Future<Result<void>>? _refrescoEnCurso;
+
+  /// Las llamadas concurrentes (las dos listas de guías al volver a la app)
+  /// comparten el request.
+  Future<Result<void>> refrescar() => _refrescoEnCurso ??= _refrescar()
+      .whenComplete(() => _refrescoEnCurso = null);
+
+  Future<Result<void>> _refrescar() async {
     final List<EmpresasCompanion> filas;
     try {
       final dtos = await _api.listarMisEmpresas();

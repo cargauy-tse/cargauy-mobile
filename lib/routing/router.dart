@@ -58,6 +58,23 @@ GoRouter router(Ref ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: Routes.historial,
+                builder: (_, _) => const PantallaGuias(historicas: true),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: navegadorRaiz,
+                    builder: (_, state) => PantallaDetalleGuia(
+                      guiaId: state.pathParameters['id']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: Routes.ajustes,
                 builder: (_, _) => const PantallaAjustes(),
               ),
