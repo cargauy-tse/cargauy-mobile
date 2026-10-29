@@ -16,6 +16,7 @@ import '../../../utils/formato_fecha.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/themes/dimens.dart';
 import '../view_models/detalle_guia_view_model.dart';
+import '../view_models/ubicacion_mapa_view_model.dart';
 import 'guia_no_disponible.dart';
 import 'leyenda_eventos_mapa.dart';
 import 'marcadores_eventos.dart';
@@ -168,6 +169,8 @@ class _HojaMapaRutaState extends ConsumerState<HojaMapaRuta> {
     List<EventoViaje> eventos,
     Map<TipoEvento, BitmapDescriptor>? iconos,
   ) {
+    // Sin permiso el mapa no la muestra; hasta tenerlo no se activa.
+    final conUbicacion = ref.watch(ubicacionEnMapaProvider).value ?? false;
     return GoogleMap(
       initialCameraPosition: CameraPosition(
         target: guia.ubicacionOrigen.aLatLng(),
@@ -182,7 +185,8 @@ class _HojaMapaRutaState extends ConsumerState<HojaMapaRuta> {
         bottom: MediaQuery.viewPaddingOf(context).bottom,
       ),
       zoomControlsEnabled: false,
-      myLocationButtonEnabled: false,
+      myLocationEnabled: conUbicacion,
+      myLocationButtonEnabled: conUbicacion,
       mapToolbarEnabled: false,
       onMapCreated: (controlador) {
         _mapa = controlador;

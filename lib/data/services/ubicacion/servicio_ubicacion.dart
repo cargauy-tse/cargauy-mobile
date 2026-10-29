@@ -26,25 +26,41 @@ class ServicioUbicacion {
   /// Pide el permiso la primera vez (si el usuario no lo negó para siempre).
   Future<Coordenada?> ubicacionActual() async {
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        _log.info('Ubicación desactivada en el dispositivo');
-        return null;
-      }
-      var permiso = await Geolocator.checkPermission();
-      if (permiso == LocationPermission.denied) {
-        permiso = await Geolocator.requestPermission();
-      }
-      if (permiso == LocationPermission.denied ||
-          permiso == LocationPermission.deniedForever ||
-          permiso == LocationPermission.unableToDetermine) {
-        _log.info('Sin permiso de ubicación: $permiso');
-        return null;
-      }
+      if (!await _disponible()) return null;
       return _aCoordenada(await _posicion());
     } on Exception catch (e, st) {
       _log.warning('No se pudo obtener la ubicación', e, st);
       return null;
     }
+  }
+
+  /// Si la ubicación está activada y hay permiso para usarla. Pide el
+  /// permiso la primera vez (si el usuario no lo negó para siempre).
+  Future<bool> ubicacionDisponible() async {
+    try {
+      return await _disponible();
+    } on Exception catch (e, st) {
+      _log.warning('No se pudo verificar el permiso de ubicación', e, st);
+      return false;
+    }
+  }
+
+  Future<bool> _disponible() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      _log.info('Ubicación desactivada en el dispositivo');
+      return false;
+    }
+    var permiso = await Geolocator.checkPermission();
+    if (permiso == LocationPermission.denied) {
+      permiso = await Geolocator.requestPermission();
+    }
+    if (permiso == LocationPermission.denied ||
+        permiso == LocationPermission.deniedForever ||
+        permiso == LocationPermission.unableToDetermine) {
+      _log.info('Sin permiso de ubicación: $permiso');
+      return false;
+    }
+    return true;
   }
 
   /// Una ubicación nueva o, si no llega a tiempo, la última conocida si es
