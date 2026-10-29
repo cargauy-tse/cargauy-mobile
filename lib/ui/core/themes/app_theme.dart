@@ -53,8 +53,9 @@ abstract final class AppTheme {
   // Los mismos en los dos temas: se ven sobre el mapa, que siempre es claro.
   static const _eventColors = AppEventColors(
     inicio: AppColors.teal,
-    // No el primario: se confundiría con la ruta.
-    cargaDescarga: AppColors.secondary,
+    // Ni el primario ni el celeste: se confundirían con la ruta y con el
+    // punto de la ubicación del dispositivo.
+    cargaDescarga: AppColors.grape,
     incidente: AppColors.orange,
     fin: AppColors.gray600,
     contorno: AppColors.white,
@@ -260,7 +261,7 @@ class AppEventColors extends ThemeExtension<AppEventColors> {
 
   final Color inicio;
 
-  /// Carga y descarga comparten color, como en el web.
+  /// Carga y descarga comparten color.
   final Color cargaDescarga;
   final Color incidente;
   final Color fin;
