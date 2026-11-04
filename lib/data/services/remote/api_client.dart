@@ -5,6 +5,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../config/env.dart';
 import '../../../utils/formato_fecha.dart';
+import '../../../utils/logger.dart';
+import '../../../utils/traza.dart';
 import '../../repositories/repositorio_auth.dart';
 import 'dtos/empresa_dto.dart';
 import 'dtos/evento_dto.dart';
@@ -45,12 +47,14 @@ class ApiClient {
                contentType: Headers.jsonContentType,
              ),
            ) {
-    this.dio.interceptors.add(
-      InterceptorAutenticacion(
-        obtenerToken: obtenerToken ?? () => null,
-        alRecibirNoAutorizado: alRecibirNoAutorizado ?? () {},
-      ),
-    );
+    this.dio.interceptors
+      ..add(
+        InterceptorAutenticacion(
+          obtenerToken: obtenerToken ?? () => null,
+          alRecibirNoAutorizado: alRecibirNoAutorizado ?? () {},
+        ),
+      )
+      ..add(InterceptorTraza());
   }
 
   /// Deep link al que el backend redirige al terminar el login con gub.uy.
@@ -218,5 +222,56 @@ class InterceptorAutenticacion extends Interceptor {
       alRecibirNoAutorizado();
     }
     handler.next(err);
+  }
+}
+
+/// Manda en cada request el header `traceparent` con la traza de la operación
+/// en curso ([Traza.ejecutar]) o, si no hay, con una nueva, para que el
+/// backend loguee con el mismo `traceId`. Loguea cada request al terminar,
+/// con esa traza.
+class InterceptorTraza extends Interceptor {
+  static const _log = Logger('ApiClient');
+  static const _claveExtra = 'traza';
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final traza = Traza.actual ?? Traza.nueva();
+    options.extra[_claveExtra] = traza;
+    options.headers[Traza.cabecera] = traza.traceparent;
+    handler.next(options);
+  }
+
+  @override
+  void onResponse(Response response, ResponseInterceptorHandler handler) {
+    final options = response.requestOptions;
+    _registrar(
+      options,
+      () => _log.info(
+        '${options.method} ${options.path} -> ${response.statusCode}',
+      ),
+    );
+    handler.next(response);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    final options = err.requestOptions;
+    final estado = err.response?.statusCode;
+    _registrar(
+      options,
+      () => _log.warning(
+        '${options.method} ${options.path} -> ${estado ?? err.type.name}',
+      ),
+    );
+    handler.next(err);
+  }
+
+  static void _registrar(RequestOptions options, void Function() log) {
+    switch (options.extra[_claveExtra]) {
+      case final Traza traza:
+        traza.ejecutar(log);
+      default:
+        log();
+    }
   }
 }

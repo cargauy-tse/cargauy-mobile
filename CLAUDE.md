@@ -18,6 +18,7 @@ MVVM following the Flutter app-architecture case study (layer-first: `lib/data`,
 - Repositories return `Result<T>` (`lib/utils/result.dart`) instead of throwing.
 - New drift tables/DAOs must be registered in `@DriftDatabase(tables:, daos:)` in `app_database.dart`; schema changes require bumping `schemaVersion` and adding a migration step.
 - Each provider is declared in the same file as the class it provides (e.g. `repositorioAuthProvider` in `repositorio_auth.dart`); there is no central providers file. Routes in `lib/routing/` (paths as constants in `routes.dart`).
+- Logging: `Logger` (`lib/utils/logger.dart`) prints one JSON line per log with the `traceId`/`spanId` of the current `Traza` (`lib/utils/traza.dart`, kept in the `Zone`). `InterceptorTraza` sends it to the backend as the W3C `traceparent` header (a new one per request if there is none), so the backend logs the same `traceId`. Wrap an operation that should share one id across its logs and requests in `Traza.nueva().ejecutar(...)` (e.g. each event sent by `SincronizadorEventos`).
 - Tests that touch the DB use `createTestDatabase()` from `test/testing/test_database.dart` and override `appDatabaseProvider`.
 
 ## Theme
