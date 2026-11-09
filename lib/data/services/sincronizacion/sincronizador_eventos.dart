@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../utils/logger.dart';
+import '../../../utils/traza.dart';
 import '../../repositories/repositorio_auth.dart';
 import '../../repositories/repositorio_eventos.dart';
 import '../../repositories/repositorio_guias.dart';
@@ -169,7 +170,16 @@ class SincronizadorEventos {
     }
   }
 
-  Future<_Resultado> _enviar(FilaEvento evento, List<String> fotos) async {
+  /// Cada envío es una operación propia: sus logs y el request llevan la
+  /// misma traza, con la que el backend loguea el registro del evento y lo
+  /// que dispare (p. ej. la auditoría del viaje al registrar el fin).
+  Future<_Resultado> _enviar(FilaEvento evento, List<String> fotos) =>
+      Traza.nueva().ejecutar(() => _enviarConTraza(evento, fotos));
+
+  Future<_Resultado> _enviarConTraza(
+    FilaEvento evento,
+    List<String> fotos,
+  ) async {
     final cuerpo = <String, Object?>{
       'tipo': evento.tipo.codigo,
       'id': evento.id,
@@ -213,6 +223,7 @@ class SincronizadorEventos {
       // Respondió 2xx: lo registró aunque el cuerpo no sea el esperado.
       _log.warning('Respuesta inesperada al registrar un evento', e, st);
     }
+    _log.info('Evento ${evento.id} (${evento.tipo.codigo}) enviado');
     await _fotos.borrar(await _dao.marcarEnviado(evento.id));
     return _Resultado.enviado;
   }
