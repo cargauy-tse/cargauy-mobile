@@ -21,15 +21,7 @@ class LoginScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'CargaUY',
-                  textAlign: TextAlign.center,
-                  style: tema.textTheme.headlineLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                    color: tema.colorScheme.primary,
-                  ),
-                ),
+                const _Logo(),
                 const SizedBox(height: Dimens.paddingS),
                 Text(
                   'Ingrese con su cuenta de ID Uruguay para comenzar.',
@@ -69,6 +61,53 @@ class LoginScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Isotipo (la caja en movimiento) y "carga.uy" con el dominio resaltado,
+/// como en el encabezado de la web. En tema oscuro va la variante clara.
+class _Logo extends StatelessWidget {
+  const _Logo();
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final oscuro = tema.brightness == Brightness.dark;
+    final estilo = tema.textTheme.headlineLarge?.copyWith(
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.5,
+      color: tema.colorScheme.primary,
+    );
+
+    return Semantics(
+      label: 'carga.uy',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Image.asset(
+            oscuro
+                ? 'assets/logo/isotipo_oscuro.png'
+                : 'assets/logo/isotipo.png',
+            width: 72,
+            height: 72,
+          ),
+          const SizedBox(width: Dimens.paddingS),
+          Text.rich(
+            TextSpan(
+              text: 'carga',
+              children: [
+                TextSpan(
+                  text: '.uy',
+                  style: TextStyle(color: tema.colorScheme.secondary),
+                ),
+              ],
+            ),
+            style: estilo,
+          ),
+        ],
       ),
     );
   }

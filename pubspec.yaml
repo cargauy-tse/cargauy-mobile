@@ -78,6 +78,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Isotipo de carga.uy (pantalla de login); 2.0x y 3.0x son las variantes por densidad
+  assets:
+    - assets/logo/
+
   fonts:
     - family: OpenSans
       fonts:
